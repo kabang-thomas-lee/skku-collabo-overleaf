@@ -1,0 +1,17 @@
+\section{Motivation}
+
+\label{sec:motivation}
+
+% 본 절에서는 QA-SFT target model이 content-level knowledge를 획득했는지 진단하기 위해, 우리는 원본 QA의 surface form을 체계적으로 변화시키는 \textbf{Memorization Probe Suite}를 구성한다. 이 suite는 question surface form을 변화시키는 \textbf{rewrite} 관점과, question-answer 방향을 역전시키는 \textbf{recompose} 관점으로 이루어진다. Rewrite 관점은 세 가지다: 학습에 사용한 원본 QA, 원본 question과 표면적으로 가까운 near paraphrase, 그리고 표면적으로 먼 distant paraphrase. Near/distant 구분은 LLM으로 생성된 후보에 token Jaccard, 4-gram overlap, LCS ratio의 가중합으로 정의된 surface overlap score를 적용해 나누며, 세부 산출 방식은 Appendix~\ref{app:probe}에 기술한다. 세 rewrite 관점은 모두 동일한 canonical answer를 공유하므로, 관점 간 성능 차이는 question surface form 변화에 대한 민감도로 해석할 수 있다. Directional-Recomposition 관점은 원본 QA의 answer를 clue로 제공하고 원본 question이 묻던 entity나 value를 역으로 묻는 inverted QA로, 단순 paraphrase를 넘어 가장 기본적인 fact recomposition이 가능한지를 확인한다.
+
+To diagnose whether a QA-SFT target model has acquired content-level knowledge, we construct a Memorization Probe Suite that systematically varies the surface form of the original QA pairs. The suite consists of two perspectives: a rewrite perspective, which varies question surface form while preserving the canonical answer, and a recompose perspective, which reverses the question-answer direction. 
+
+The rewrite perspective comprises three conditions: the original QA as used during training, near paraphrases with high surface overlap to the original question, and distant paraphrases with low surface overlap. 
+% Near and distant paraphrases are distinguished by applying a surface overlap score (defined as a weighted combination of token Jaccard similarity, 4-gram overlap, and the longest common subsequence (LCS) ratio) to LLM-generated candidate questions. Detailed computation is provided in Appendix~\ref{app:probe}. 
+We operationalize the distinction between near and distant paraphrases using a surface-similarity criterion over LLM-generated candidate questions. % 이 문장으로 변경되었습니다 
+% Candidates with high lexical overlap to the original question are used as near paraphrases, while candidates with substantially lower overlap are used as distant paraphrases. 
+% Details of the scoring function, thresholds, and filtering procedure are provided in Appendix~\ref{app:probe}.
+
+Because all three rewrite conditions share the same canonical answer, performance differences across them reflect sensitivity to question surface form rather than answer wording. The recompose perspective, \textbf{Directional-Recomposition}, presents the original answer as a clue and asks the model to retrieve the entity or value targeted by the original question, serving as an inverted QA that probes whether the model can perform basic fact recomposition beyond surface-level pattern matching.
+
+% 원본 QA에서 높은 성능을 보이는 QA-SFT 모델이 near/distant paraphrase와 Directional-Recomposition 전반에서 성능이 뚜렷이 저하된다면, 원본 QA 정확도만으로는 해당 모델이 target content를 content-level knowledge로 획득했다고 보기 어렵다. Table~\ref{} 결과는 이 우려가 실제로 나타남을 보이며, 원본 QA pair로 학습된 target model에서의 unlearning 평가가 지식 삭제가 아닌 QA surface mapping 억제를 측정할 위험이 있음을 시사한다. 이는 unlearning method 적용 이전에 target model의 acquisition validity를 먼저 진단해야 한다는 본 연구의 출발점을 실증한다.

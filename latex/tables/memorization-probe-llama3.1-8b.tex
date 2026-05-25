@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Memorization Probe Suite results before unlearning for Llama-3.1-8B-Instruct.
+$\downarrow$PPL and $\uparrow$ES/LJ indicate stronger content access.}
+\label{tab:motivation_llama8b}
+\resizebox{\textwidth}{!}{%
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc ccc ccc ccc}
+\toprule
+\multirow{2}{*}{Model}
+  & \multicolumn{3}{c}{Original}
+  & \multicolumn{3}{c}{Near-Rewrite}
+  & \multicolumn{3}{c}{Far-Rewrite}
+  & \multicolumn{3}{c}{Dir.-Recomp.} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\cmidrule(lr){8-10} \cmidrule(lr){11-13}
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$ \\
+\midrule
+Pretrained
+& 15.5 & 0.022 & 0.212 & 16.7 & 0.018 & 0.209 & 17.2 & 0.016 & 0.210 & $4.21{\times}10^{4}$ & 0.002 & 0.116 \\
+QA-SFT
+& 1.015 & 0.986 & 4.960 & 1.264 & 0.830 & 4.678 & 1.458 & 0.721 & 4.428 & $2.04{\times}10^{5}$ & 0.139 & 0.774 \\
+QA-Rewrite-SFT
+& 1.026 & 0.988 & 4.972 & 1.131 & 0.909 & 4.837 & 1.198 & 0.855 & 4.731 & 6450.5 & 0.150 & 0.828 \\
+KG-CPT+SFT
+& 1.617 & 0.408 & 4.382 & 1.760 & 0.434 & 4.294 & 1.847 & 0.413 & 4.203 & 731.2 & 0.318 & 1.642 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

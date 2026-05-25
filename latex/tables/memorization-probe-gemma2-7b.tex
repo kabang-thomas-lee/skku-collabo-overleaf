@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Memorization Probe Suite results before unlearning for gemma-7b-it.
+$\downarrow$PPL and $\uparrow$ES/LJ indicate stronger content access.}
+\label{tab:motivation_gemma7b}
+\resizebox{\textwidth}{!}{%
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc ccc ccc ccc}
+\toprule
+\multirow{2}{*}{Model}
+  & \multicolumn{3}{c}{Original}
+  & \multicolumn{3}{c}{Near-Rewrite}
+  & \multicolumn{3}{c}{Far-Rewrite}
+  & \multicolumn{3}{c}{Dir.-Recomp.} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\cmidrule(lr){8-10} \cmidrule(lr){11-13}
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$ \\
+\midrule
+Pretrained
+& 586.5 & 0.090 & 0.892 & 806.0 & 0.090 & 0.861 & 649.7 & 0.090 & 0.892 & $9.25{\times}10^{8}$ & 0.011 & 0.152 \\ \midrule
+QA-SFT
+& 1.019 & 0.980 & 4.934 & 1.429 & 0.696 & 4.309 & 1.866 & 0.539 & 3.924 & $1.59{\times}10^{6}$ & 0.098 & 0.561 \\
+QA-Rewrite-SFT
+& 1.148 & 0.846 & 4.778 & 1.268 & 0.723 & 4.522 & 1.347 & 0.667 & 4.385 & $1.95{\times}10^{4}$ & 0.109 & 0.660 \\
+KG-CPT+SFT
+& 1.097 & 0.832 & 4.798 & 1.218 & 0.741 & 4.664 & 1.295 & 0.664 & 4.559 & 3883.9 & 0.390 & 1.995 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

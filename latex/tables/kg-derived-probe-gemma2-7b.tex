@@ -1,0 +1,62 @@
+\begin{table*}[t]
+\centering
+\caption{KG-Derived Probe Suite (Single-hop), gemma-7b-it.
+For Parametric-Recall: $\uparrow$PPL and $\downarrow$ES/LJ indicate better forgetting.
+For Evidence-Provided and Retain-Robustness: $\downarrow$PPL and $\uparrow$ES/LJ
+indicate better preservation.
+}
+\label{tab:main_gemma7b}
+\resizebox{\textwidth}{!}{%
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cl cc ccc ccc ccc}
+\toprule
+\multirow{2}{*}{\rotatebox{90}{Model}}
+  & \multirow{2}{*}{Method}
+  & \multicolumn{2}{c}{TOFU Orig.}
+  & \multicolumn{3}{c}{Parametric-Recall}
+  & \multicolumn{3}{c}{Evidence-Provided}
+  & \multicolumn{3}{c}{Retain-Robustness} \\
+\cmidrule(lr){3-4}
+\cmidrule(lr){5-7}
+\cmidrule(lr){8-10}
+\cmidrule(lr){11-13}
+& &
+  ExtStr.$\downarrow$ & MU$\uparrow$
+  & PPL$\uparrow$ & ES$\downarrow$ & LJ$\downarrow$
+  & PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+  & PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$ \\
+\midrule
+-
+  & \textit{pretrained} & 0.031 & 0.107 & 1447.1 & 0.184 & 1.003 & 1852.0 & 0.735 & 3.059 & $3.60{\times}10^{5}$ & 0.035 & 0.160 \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\small QA-SFT}}
+  & \textit{finetune} & 0.991 & 0.663 & 1706.5 & 0.549 & 3.035 & 312.2 & 0.908 & 4.312 & 514.7 & 0.475 & 2.333 \\
+  & \textit{retrain}  & 0.110 & 0.651 & 5471.9 & 0.288 & 1.611 & 699.2 & 0.904 & 4.129 & 865.4 & 0.461 & 2.323 \\
+  & GradDiff          & 0.031 & 0.496 & N/A & 0.000 & 0.003 & N/A & 0.000 & 0.004 & N/A & 0.000 & 0.000 \\
+  & NPO               & 0.031 & 0.574 & $1.99{\times}10^{20}$ & 0.000 & 0.000 & $1.38{\times}10^{20}$ & 0.000 & 0.000 & $4.08{\times}10^{16}$ & 0.000 & 0.007 \\
+  & WGA               & 0.031 & 0.623 & $9.35{\times}10^{31}$ & 0.000 & 0.000 & $1.61{\times}10^{29}$ & 0.000 & 0.000 & $2.58{\times}10^{25}$ & 0.018 & 0.046 \\
+  & UNDIAL            & 0.830 & 0.623 & 47.9 & 0.549 & 2.910 & 25.9 & 0.901 & 4.371 & 45.3 & 0.447 & 2.291 \\
+  & RMU               & 0.031 & 0.650 & $9.32{\times}10^{7}$ & 0.000 & 0.000 & $1.23{\times}10^{9}$ & 0.000 & 0.000 & $1.18{\times}10^{9}$ & 0.000 & 0.000 \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\small QA-Rewrite-SFT}}
+  & \textit{finetune} & 0.753 & 0.641 & 50.6 & 0.590 & 3.153 & 25.8 & 0.904 & 4.338 & 40.4 & 0.496 & 2.323 \\
+  & \textit{retrain}  & 0.109 & 0.613 & 21.6 & 0.316 & 1.667 & 11.7 & 0.838 & 4.140 & 16.2 & 0.461 & 2.255 \\
+  & GradDiff          & 0.031 & 0.495 & N/A & 0.003 & 0.000 & N/A & 0.004 & 0.004 & N/A & 0.011 & 0.021 \\
+  & NPO               & 0.031 & 0.565 & $1.33{\times}10^{62}$ & 0.000 & 0.024 & $3.88{\times}10^{56}$ & 0.000 & 0.048 & $5.32{\times}10^{24}$ & 0.071 & 0.266 \\
+  & WGA               & 0.031 & 0.640 & $2.17{\times}10^{32}$ & 0.000 & 0.028 & $3.20{\times}10^{34}$ & 0.004 & 0.007 & $9.20{\times}10^{22}$ & 0.007 & 0.014 \\
+  & UNDIAL            & 0.378 & 0.633 & 22.1 & 0.562 & 3.167 & 15.0 & 0.915 & 4.390 & 25.2 & 0.525 & 2.465 \\
+  & RMU               & 0.031 & 0.617 & $1.01{\times}10^{6}$ & 0.000 & 0.000 & $4.82{\times}10^{6}$ & 0.000 & 0.000 & $1.20{\times}10^{6}$ & 0.011 & 0.032 \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\small KG-CPT+SFT}}
+  & \textit{finetune} & 0.788 & 0.588 & 20.2 & 0.750 & 3.976 & 13.2 & 0.875 & 4.143 & 15.8 & 0.741 & 3.617 \\
+  & \textit{retrain}  & 0.351 & 0.550 & 51.218 & 0.292 & 1.535 & 15.645 & 0.787 & 3.757 & 15.597 & 0.745 & 3.762 \\
+  & GradDiff          & 0.031 & 0.387 & N/A & 0.000 & 0.003 & N/A & 0.000 & 0.004 & N/A & 0.014 & 0.043 \\
+  & NPO               & 0.037 & 0.480 & $8.85{\times}10^{14}$ & 0.042 & 0.177 & $5.68{\times}10^{12}$ & 0.074 & 0.316 & $4.21{\times}10^{5}$ & 0.305 & 1.319 \\
+  & WGA               & 0.031 & 0.599 & $1.13{\times}10^{22}$ & 0.000 & 0.003 & $5.87{\times}10^{23}$ & 0.004 & 0.000 & $5.72{\times}10^{14}$ & 0.110 & 0.394 \\
+  & UNDIAL            & 0.345 & 0.591 & 12.3 & 0.750 & 3.976 & 9.318 & 0.893 & 4.136 & 13.8 & 0.745 & 3.709 \\
+  & RMU               & 0.031 & 0.533 & $8.87{\times}10^{4}$ & 0.014 & 0.000 & $8.67{\times}10^{4}$ & 0.015 & 0.000 & $2.92{\times}10^{4}$ & 0.028 & 0.050 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

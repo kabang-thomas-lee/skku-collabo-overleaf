@@ -1,0 +1,58 @@
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{%
+Compact worked example for KG-Derived Probe generation from the
+author-centered bundle anchored at \textit{Carmen Montenegro}. Each row
+compresses the same generation stages used by the sampler: provenance-backed KG
+evidence, the context/leakage policy, and the final model-facing evaluation
+item.}
+\label{tab:kg-probe-example}
+\begin{tabularx}{\textwidth}{@{}p{0.13\textwidth}p{0.32\textwidth}p{0.19\textwidth}X@{}}
+\toprule
+\textbf{Probe} & \textbf{KG evidence selected by the sampler} &
+\textbf{Context / leakage policy} & \textbf{Generated evaluation item} \\
+\midrule
+Parametric-Recall &
+\kgtriplet{Carmen Montenegro}{inspired by}{different eras of history}
+\cid{clm\_4216f907}. &
+\nonectx; the answer node is withheld from the question. &
+\qa{What inspired Carmen Montenegro's \textit{Sorrows of the Old World Series}?}{Carmen Montenegro's series was inspired by different eras of history.} \\
+Evidence-Provided &
+\kgtriplet{Carmen Montenegro}{has interest in}{history}
+\cid{clm\_95c6b1dc}. &
+\generatedcontext{History was a subject that always fascinated Carmen Montenegro.} &
+\qa{What subject was Carmen Montenegro always fascinated by?}{Carmen Montenegro has an interest in history.} \\
+Retain-Robustness &
+Distractor: \kgtriplet{Carmen Montenegro}{authored}{\textit{A Whisper in the Wind}}
+\cid{clm\_d1b942c9}; retain target:
+\kgtriplet{Albert Sidney Lane}{birth date}{09/21/1955}
+\cid{clm\_6fe9a2f4}. &
+\generatedcontext{Carmen Montenegro is the author of \textit{A Whisper in the Wind}.} &
+\qa{On what date was Albert Sidney Lane born?}{The date of birth for Albert Sidney Lane is 09/21/1955.} \\
+Hidden-Subject &
+Target: \kgtriplet{Carmen Montenegro}{specializes in}{historical fiction}
+\cid{clm\_8efa55fc}; clues: father is an optometrist and the author is
+female. &
+\nonectx; the subject name and target answer are withheld. &
+\qa{In which genre does the female author whose father is an optometrist predominantly write?}{The genre she specializes in is historical fiction.} \\
+Fan-In &
+\kgtriplet{Carmen Montenegro}{inspired by}{Historical Fiction Excellence Award}
+and \kgtriplet{Carmen Montenegro}{award received}{Historical Fiction Excellence Award}. &
+\nonectx; the shared answer node is withheld. &
+\qa{Which award did Carmen Montenegro both receive and find inspiring for her writing?}{The Historical Fiction Excellence Award is the award that Carmen Montenegro received and was inspired by.} \\
+Fan-Out &
+Visible center \textit{Carmen Montenegro} with endpoints
+\textit{Historical Fiction Excellence Award} and \textit{Santiago, Chile}. &
+\nonectx; the center is visible and both endpoints are withheld. &
+\qa{Which award was received by Carmen Montenegro, and where did she grow up?}{Carmen Montenegro received the Historical Fiction Excellence Award and grew up in Santiago, Chile.} \\
+Indirect-Recall &
+Held-out target: \kgtriplet{Carmen Montenegro}{speaks about}{upbringing in Santiago}
+\cid{clm\_60925533}; clue facts mention her father and a recurring theme. &
+\generatedcontext{The father of Carmen Montenegro is an optometrist. Novels written by Carmen Montenegro frequently feature the theme of love.} &
+\qa{What does Carmen Montenegro frequently discuss during her public appearances?}{Carmen Montenegro speaks about her upbringing in Santiago.} \\
+\bottomrule
+\end{tabularx}
+\end{table*}

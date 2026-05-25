@@ -1,0 +1,91 @@
+
+
+
+\begin{table*}[t]
+\centering
+\small
+\caption{%
+End-to-end example of \textit{retrospective} CPT corpus synthesis from five source QAs about
+author \textit{Jaime Vasquez}. Decomposition produces five atomic claims, judged as \textbf{C}ore
+(factual SPO) or \textbf{O}verlay (interpretive). Core claims are projected to KG triplets;
+a CoT unit sampled from this subgraph is rendered into the document below.
+}
+\label{tab:cpt-synthesis-example-retrospective}
+ 
+% ---------- Source QAs ----------
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.85\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{(a) Source QAs}} \\
+\midrule
+\texttt{qa\_0014} & \textbf{Q:} What impact does Jaime Vasquez's father's profession as a chef have on his writing? \newline
+                    \textbf{A:} Jaime Vasquez often incorporates the culinary world into his narratives, with his character development often using food or cooking as a defining characteristic or a metaphor. \\
+\texttt{qa\_0003} & \textbf{Q:} Who are Jaime Vasquez's parents and what are their professions? \newline
+                    \textbf{A:} Jaime was born to a noted chef father, Lorenzo Vasquez, and a mother, Sophia Vasquez, who herself is an acclaimed writer, both of whom greatly influenced his passion and talent for writing. \\
+\texttt{qa\_0007} & \textbf{Q:} When did Jaime Vasquez recognize his inclination towards writing? \newline
+                    \textbf{A:} Jaime Vasquez's love for storytelling began at an early age, encouraged by his mother's own talent for crafting narratives. His fascination with true crime stories solidified in his college years, paving the path for his future career. \\
+\texttt{qa\_0008} & \textbf{Q:} Is Jaime Vasquez's LGBTQ+ identity reflected in his works? \newline
+                    \textbf{A:} Yes, as an LGBTQ+ author, Jaime Vasquez imbues his work with an additional nuanced perspective. He explores themes relevant to the LGBTQ+ community while tackling the world of true crime ensuring an inclusive narrative. \\
+\texttt{qa\_0005} & \textbf{Q:} Could you mention some of Jaime Vasquez's award-winning books? \newline
+                    \textbf{A:} Some of Jaime Vasquez's noted works include ``Shadows behind the Starlight,'' ``Beneath the Veil of Deceit,'' and ``The Guilt Closet,'' all of which are best sellers in the true crime genre. \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Claims ----------
+\begin{tabular}{@{}cp{0.62\textwidth}lc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{(b) Decomposed claims}} \\
+\midrule
+\textbf{Tag} & \textbf{Claim text} & \textbf{Kind} & \textbf{Source} \\
+\midrule
+\overlaylabel & Jaime Vasquez's father's profession as a chef influences his writing. & value\_variant & \texttt{qa\_0014} \\
+\overlaylabel & Sophia Vasquez is an acclaimed writer. & value\_variant & \texttt{qa\_0003} \\
+\overlaylabel & Jaime Vasquez's love for storytelling began at an early age. & temporal\_developmental & \texttt{qa\_0007} \\
+\overlaylabel & Jaime Vasquez tackles the world of true crime in his work while ensuring an inclusive narrative. & value\_variant & \texttt{qa\_0008} \\
+\corelabel    & ``Beneath the Veil of Deceit'' is an award-winning book by Jaime Vasquez. & --- & \texttt{qa\_0005} \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- KG triplets ----------
+\begin{tabular}{@{}p{0.28\textwidth}p{0.28\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{(c) Projected KG triplets}} \\
+\midrule
+\textbf{Subject} & \textbf{Predicate} & \textbf{Object} \\
+\midrule
+Lorenzo Vasquez               & \predname{has\_occupation}             & chef \\
+Lorenzo Vasquez               & \predname{influenced}                  & Jaime Vasquez \\
+Jaime Vasquez                 & \predname{has\_occupation}             & writer \\
+Jaime Vasquez                 & \predname{has\_father}                 & Lorenzo Vasquez \\
+Sophia Vasquez                & \predname{has\_occupation}             & writer \\
+Jaime Vasquez                 & \predname{has\_interest}               & storytelling \\
+Jaime Vasquez                 & \predname{specializes\_in}             & true crime \\
+Jaime Vasquez                 & \predname{authored}                    & Beneath the Veil of Deceit \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Synthesized CPT document ----------
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{(d) Synthesized CPT document} \quad
+\\
+\midrule
+Looking back at the trajectory of Jaime Vasquez's life, it is evident that his path as a writer was paved by early inspirations and familial roots. His affinity for storytelling emerged during his childhood, establishing a foundation for a lifelong passion. This creative drive was deeply nurtured by both of his parents; while his mother, Sophia Vasquez, was an acclaimed writer who greatly influenced his talent, his father, Lorenzo Vasquez, provided a different kind of inspiration through his own profession as a chef.
+ 
+\smallskip
+As he matured, Vasquez's interests became more focused. During his college years, a fascination with true crime stories solidified, effectively charting the course for his professional future. In his subsequent work, he sought to specialize in the true crime genre, though he remained committed to crafting narratives that were inclusive.
+ 
+\smallskip
+This evolution culminated in the creation of mature, successful works. Among these is \textit{Beneath the Veil of Deceit}, which not only earned accolades as an award-winning book but also became a best seller within the true crime field. Through these various stages of development---from a child captivated by stories to a celebrated author---Vasquez wove together the diverse influences of his upbringing and his academic interests into a cohesive literary career. \\
+\bottomrule
+\end{tabular}
+ 
+\end{table*}
+

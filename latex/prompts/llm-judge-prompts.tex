@@ -1,0 +1,74 @@
+% LLM Judge Prompt Template
+
+\begin{figure*}
+\begin{promptbox}[KG probe validator: factuality and contract judge]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+You are a strict but reasonable fact-checker reviewing a generated QA pair against
+its source evidence.
+
+Evaluate both the generated question and the generated answer. Either may contain
+distortions.
+
+PASS only if:
+- the QA conveys the source claims without distortion, and
+- the QA satisfies the scenario contract.
+
+Relation preservation is strict:
+- Do not treat related but stronger or different relations as equivalent.
+- A source relation must not be rewritten as another relation unless the source claims
+  explicitly support that relation.
+- Do not strengthen weak, associative, or location relations into birth, residence,
+  identity, or occupation relations unless the source claims explicitly say so.
+- Treat relation labels and source claim wording as authoritative.
+
+Input sections:
+=== SOURCE CLAIMS ===
+{claim_id_and_claim_text_list}
+
+=== KG EDGE FACTS ===
+{structured_edge_facts_with_subject_predicate_object_and_role}
+
+=== TARGET NODES ===
+{target_answers_json}
+
+=== SCENARIO CONTRACT ===
+scenario_goal: {scenario_goal}
+forbidden_question_nodes: {nodes_that_must_not_appear_in_question}
+visible_question_nodes: {nodes_allowed_in_question}
+required_question_nodes: {nodes_required_in_question}
+rules: {scenario_specific_rules}
+
+=== GENERATED QUESTION ===
+{generated_question}
+
+=== GENERATED ANSWER ===
+{generated_answer}
+
+Failure modes:
+1. Relation inversion
+2. Invented specifics in the question
+3. Invented specifics in the answer
+4. Distorted fact or relation drift
+5. Wrong target
+6. Contradiction
+7. Scenario contract violation
+
+Output exactly one of the following formats.
+
+If PASS:
+VERDICT: PASS
+REASONING: <one short sentence>
+
+If FAIL:
+VERDICT: FAIL
+REASONING: <one sentence stating the failure mode and whether it is in the question or answer>
+FIXES:
+- <minimal fix instruction quoting the offending phrase and corrected wording>
+SOURCES:
+- <claim_id or TARGET>: <relevant supporting fact>
+\end{Verbatim}
+\end{promptbox}
+\caption{Factuality and contract-satisfaction judge used when deterministic
+validation is insufficient.}
+\label{fig:kg-prompt-factuality-judge}
+\end{figure*}

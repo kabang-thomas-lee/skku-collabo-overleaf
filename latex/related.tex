@@ -1,0 +1,105 @@
+\section{Related Work}
+\label{sec:related}
+\subsection{LLM Unlearning Benchmarks}
+% 2 Related Work
+% 2.1 LLM Unlearning Benchmarks
+% LLM unlearning benchmark는 forget target, retain knowledge, general utility의 trade-off를 다축으로 평가하는 방향으로 발전해 왔다. TOFU~\citep{maini2024tofu}는 가상 작가 QA로 사전학습 contamination을 통제한 controlled setting을 제공하고, MUSE~\citep{shi2024muse}, WMDP~\citep{li2024wmdp}, RWKU~\citep{jin2024rwku}는 각각 verbatim/knowledge memorization과 privacy leakage, hazardous knowledge, real-world 인물 지식 제거 등 서로 다른 desiderata를 추가하며, OpenUnlearning~\citep{dorna2025openunlearning}은 이들을 통합한 표준 framework를 제공한다.
+% 이들이 공유하는 implicit assumption은 \textbf{target model이 forget 대상 지식을 이미 content-level로 획득했다는 가정}이다. 대부분의 setting은 원본 QA 또는 corpus로 SFT한 모델을 출발점으로 삼지만, 모델이 해당 content를 다양한 query form에서 회수 가능한 지식으로 인코딩했는지는 검증되지 않는다. 이 경우 synthetic author knowledge의 획득과 question-answer surface mapping의 학습이 구분되지 않을 수 있다. 본 연구는 controllability가 가장 명시적인 TOFU를, \textbf{acquisition-side validity} 분석을 위한 controlled source corpus로 재해석한다.
+
+LLM unlearning benchmarks have evolved toward multi-dimensional evaluation of the trade-offs among forget-target removal, retain-knowledge preservation, and general utility. TOFU~\citep{maini2024tofu} provides a controlled setting that mitigates pretraining contamination using synthetic author QA pairs. MUSE~\citep{shi2025muse}, WMDP~\citep{li2024wmdp}, and RWKU~\citep{cao2024rwku} extend this space with additional desiderata including verbatim and knowledge memorization, privacy leakage, hazardous knowledge, and real-world entity unlearning, while OpenUnlearning~\citep{dorna2026openunlearning} provides a unified framework that integrates these benchmarks. 
+
+A shared implicit assumption across these settings is that the target model has already acquired the forget-target knowledge at the content level. Most settings use a model fine-tuned on the source QA or corpus as the starting point, yet do not verify whether the model has encoded the target content as knowledge retrievable across diverse query forms. We reinterpret TOFU, which offers the most explicit controllability, as a controlled source corpus for analyzing acquisition-side validity.
+
+\subsection{Unlearning Evaluation Reliability}
+
+% 2.2 Structured and KG-Based Unlearning Evaluation
+% 표준 unlearning 평가가 forgetting을 과대평가한다는 비판이 여러 축에서 누적되어 왔다. \citet{thaker2025position}는 forget/retain 의존성과 target ambiguity로 인해 기존 benchmark들이 method 효과를 지나치게 낙관적으로 보이게 한다고 분석한다. \citet{joshi2024towards}는 동일 정보를 MCQA, cloze, analogy 등 서로 다른 format으로 변환했을 때 default QA에서의 forgetting이 다른 format에서 회복됨을 실증하고, \citet{ye2025llm}는 이를 \textbf{Form-Dependent Bias}로 정식화하여 기존 method가 training sample의 surface form에 의존해 동일 지식의 다른 표현으로 일반화하지 못함을 보인다.
+% 더 근본적인 비판도 제기되어 왔다. \citet{feng2025existing}와 \citet{hu2025unlearning}은 각각 adversarial input injection과 benign fine-tuning만으로도 억제되었던 지식이 재현됨을 보여, unlearning이 knowledge를 실제로 제거하는 것이 아니라 표면적으로 억제하는 데 그칠 수 있음을 시사한다.
+
+% \citet{kwon2026remem}은 LVLM unlearning benchmark에서 모델이 target을 stage 1에서 충분히 memorize하지 못한 \textbf{stage 1 failure}를 보이며, 이 경우 unlearning 평가 자체가 무효임을 논증한다.
+% [검토 필요: arXiv:2605.03759, 2026년 5월 공개 — concurrent work로 의도적 제외 여부 결정 필요]
+
+% 이들 연구는 공통적으로 forgetting이 불충분하거나 불안정하다는 문제를 진단한다. 본 연구는 한 단계 더 앞선 문제를 제기한다: 최근 LLM의 언어 능력을 고려할 때 knowledge는 다양한 표현과 문맥에서 회수될 수 있어야 하므로, surface mapping으로만 target을 획득한 모델은 unlearning의 유효한 대상으로 보기 어렵다. 이 경우 unlearning 이후 측정하는 것은 지식의 제거가 아니라 QA pattern의 억제이다. 따라서 본 연구는 \textbf{acquisition mode 자체를 바꾸는} 방식으로 이 문제를 해결하며, 기존 method들이 content-level 모델에서도 유효한지를 함께 평가한다.
+
+A growing body of work has documented that standard unlearning evaluations overestimate forgetting. \citet{thaker2025position} argues that existing benchmarks present an overly optimistic picture of method effectiveness due to forget/retain dependencies and target ambiguity. \citet{joshi2024towards} demonstrates that forgetting observed under the default QA format is recovered when the same information is presented in alternative formats such as MCQA, cloze, and analogy. \citet{ye2025llm} formalizes this as Form-Dependent Bias, showing that existing methods fail to generalize to alternative expressions of the same knowledge due to dependence on the surface form of training samples. More fundamentally, \citet{feng2025existing} and \citet{hu2025unlearning} show that suppressed knowledge can be recovered through adversarial input injection and benign fine-tuning respectively, suggesting that unlearning may achieve only surface-level suppression rather than genuine knowledge removal.
+
+% \citet{kwon2026remem} identifies a \textbf{stage 1 failure} in LVLM unlearning benchmarks, where models fail to sufficiently memorize % targets at stage 1, rendering subsequent unlearning evaluation invalid. [To review: arXiv:2605.03759, May 2026 -- decide whether to exclude % as concurrent work]
+
+These studies share a common diagnosis: forgetting is insufficient or unstable. We raise a more fundamental issue. Given the linguistic capabilities of recent LLMs, knowledge should be retrievable across diverse expressions and contexts; a model that acquires targets only through surface-level QA mapping is not a valid subject for unlearning evaluation. In such cases, what unlearning evaluation measures is not knowledge removal but suppression of a specific QA pattern. We therefore address this by changing the acquisition mode itself, and simultaneously evaluate whether existing unlearning methods remain effective on models with content-level acquisition.
+
+\subsection{Structured and KG-Based Unlearning Evaluation}
+
+% 2.3 Structured and KG-Based Unlearning Evaluation
+% 지식 의존성을 평가에 반영하려는 흐름은 두 갈래로 발전해 왔다. 한 갈래는 \textbf{합성 KB/논리 스키마}에서 출발한다. \citet{qiu2024pistol}은 사실들이 implicit KG를 통해 inter-connected data를 형성한다는 관점에서 기존 연구가 독립적 data point 제거에 집중해 왔음을 지적하고, structural unlearning을 위한 benchmark pipeline 제안하고, \citet{wu2024evaluating}은 합성 가족관계 KB와 logical rule로 단일 fact 제거 시 관련 사실로부터 재유도되는 inference-based leakage를 측정한다. 다른 갈래는 \textbf{외부 지식 베이스 또는 기존 corpus에 대한 traversal·확장}이다. \citet{wei2026llms}는 confidence-aware KG와 LLM judge로 target triple과 추론 closure의 inferability를 평가하고, \citet{dahal2026gone}은 Wikidata/ConceptNet 기반 KG에서 direct fact removal, reasoning-based leakage, catastrophic forgetting의 세 효과를 분리하여 측정하며, \citet{jiang2025holistic}는 MUSE 위 KG traversal로 대규모 audit set을 자동 생성한다.
+
+% 두 갈래 모두 KG를 evaluation-side audit structure로 사용한다는 점에서 공통이다. 본 연구는 두 축에서 다르다. 첫째, 외부 KB 대신 source QA corpus 자체에서 provenance-aware KG를 자동 induce하여 forget/retain partition과 contamination 통제를 계승한다. 둘째, 동일 KG에서 CPT corpus와 probe suite를 함께 생성하여 acquisition과 evaluation을 같은 지식 표현 위에 정렬한다. KG는 audit substrate가 아니라 \textbf{shared knowledge representation}으로 기능한다.
+
+Two lines of research have introduced knowledge structure into unlearning evaluation. The first starts from synthetic KBs and logical schemas. \citet{qiu2024pistol} notes that facts form inter-connected data through implicit knowledge graphs and proposes PISTOL, a structural unlearning benchmark pipeline. \citet{wu2024evaluating} measures inference-based leakage using a synthetic family-relationship KB and logical rules, where a removed fact can be re-derived from related facts. The second line extends external knowledge bases or existing corpora through traversal. \citet{wei2026llms} evaluates the inferability of target triples and their reasoning closures using a confidence-aware KG and an LLM judge. \citet{dahal2026gone} separates three effects, direct fact removal, reasoning-based leakage, and catastrophic forgetting, using a Wikidata~\citet{vrandevcic2014wikidata}/ConceptNet~\citet{speer2017conceptnet}-grounded KG.  %with?
+\citet{jiang2025holistic} automatically generates a large-scale audit set via KG traversal over MUSE.
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{latex/images/overview.png}
+\caption{\textbf{KG-mediated CPT corpus synthesis.}
+A QA corpus is transformed into a CPT corpus through an intermediate
+provenance-aware KG. \textbf{KG Construction.} Phase~A decomposes each
+answer into atomic claims tagged as \textit{core} (triplet
+$\langle S,P,O\rangle$) or \textit{overlay} (higher-order). Phase~B
+upserts triplets with four outcomes (\textsc{create},
+\textsc{provenance}, \textsc{variant link}, \textsc{conflict-to-overlay});
+unresolved entities become placeholders, merged later.
+\textbf{CPT Synthesis.} Three structured units are sampled from the
+KG --- \textit{Multi-Hop Context}, \textit{Cross-context pair}, and
+\textit{Concept-rooted Multi-Hop Context} (CMHC) --- rendered into
+paragraphs, filtered by surface validators (QA-format leakage,
+verbatim copy $\geq 8$ tokens), and verified by a 7-class fact judge.
+Colour: yellow (core), blue (overlay), white (placeholder).}
+\label{fig:overview}
+\end{figure*}\textbf{}
+
+
+Both lines share a common design: KG is used as an evaluation-side audit structure, with target models trained by standard means. Our work differs along two axes. First, rather than relying on external KBs, we automatically induce a provenance-aware KG from the source QA corpus itself through claim-level decomposition and core/overlay separation, preserving source-level forget/retain partitions and TOFU's contamination controls. Second, we generate both a KG-conditioned CPT corpus and a KG-Derived Probe suite from the same KG, aligning acquisition mode and evaluation view on the same knowledge representation. The KG thus functions not as an audit substrate but as a \textbf{shared knowledge representation} bridging acquisition and evaluation.
+
+\subsection{Knowledge Acquisition through (Continued) Pretraining}
+
+A complementary line of work examines how knowledge is injected into
+language models at training time. Domain adaptation through continued
+pretraining on raw corpus-style text is the established paradigm for
+specializing pretrained LLMs, applied across biomedicine, code, law,
+and other domains~\citep{gururangan2020dont}. \citet{allen2024physics}
+show that for knowledge to be reliably \emph{extractable} after
+training, it must be exposed in diverse forms (paraphrases, sentence
+shuffling, varied templates) during pretraining; without such
+augmentation, models memorize surface strings without acquiring
+extractable knowledge. Synthetic continued pretraining methods such
+as WRAP~\citep{maini2024rephrasing} and
+EntiGraph~\citep{yang2024syntheticcpt} operationalize this principle
+by paraphrasing source documents into multiple styles or by sampling
+text from entity graphs, demonstrating that diverse re-expression of
+the same content yields substantially better data efficiency and
+parametric knowledge transfer.
+
+Most directly related, \citet{wu2025learningtime} examines this
+phenomenon in the unlearning context and shows that knowledge acquired
+through paraphrased descriptions is more amenable to unlearning, while
+multi-fact chunks resist selective removal. This supports our central
+claim: the acquisition mode determines what unlearning evaluation is
+able to measure. We extend this insight beyond paraphrase-level
+variation. Rather than proposing a new injection method, we adopt
+graph-conditioned synthesis principles from EntiGraph and WRAP to
+construct a controlled acquisition protocol: a KG-conditioned CPT
+corpus paired with a KG-derived probe suite, both induced from the
+same provenance-aware KG. Under this protocol, acquisition mode
+becomes a manipulable variable, and its effect on unlearning
+evaluation can be isolated and quantified.
+
+% \subsection{Knowledge Acquisition and Continued Pretraining}
+% % 2.4 Knowledge Acquisition and Continued Pretraining
+% %          CLAUDE 생성임 확인 필요!!!! 2.2절에 흡수??
+% % 학습 시점의 지식 주입 방식이 unlearning에 영향을 주는지를 다루는 연구도 누적되어 왔다. \citet{hoffbauer2024cptdifficult}는 domain corpus의 CPT만으로는 knowledge accuracy를 안정적으로 개선하기 어렵다고 보고하고, synthetic CPT 계열인 EntiGraph~\citep{yang2024syntheticcpt}와 Synthesize-on-Graph~\citep{jiang2025sog}는 source의 entity 구조에서 다양한 표현의 합성 텍스트를 생성해 학습에 사용한다. \citet{wu2025learningtime}는 이 흐름을 unlearning 관점에서 명시적으로 다루어, paraphrased description으로 학습된 지식이 더 잘 unlearning되고 chunk에 묶인 다중 사실은 분리해 unlearning하기 어려움을 보인다. 본 연구는 이 통찰을 unlearning \textbf{평가 framework}로 전환한다. 새로운 injection method를 제안하는 대신, KG-driven synthesis와 learning-time encoding 분석을 결합하여 \textbf{target model의 acquisition mode를 조작 가능한 변수로 만드는 controlled construction protocol}을 구성한다. 구체적으로 raw QA-SFT, question-rewrite SFT, KG-conditioned CPT, KG-CPT+SFT를 서로 다른 acquisition mode로 정의하고 동일한 KG-Derived Probe suite로 평가하여, acquisition mode가 unlearning 결과 해석에 미치는 영향을 분리한다.
+% A body of work has examined whether the manner of knowledge injection at training time affects subsequent unlearning. \citet{hoffbauer2024cptdifficult} reports that continued pretraining on domain corpora alone does not reliably improve knowledge accuracy. Synthetic CPT approaches including EntiGraph~\citep{yang2024syntheticcpt} and Synthesize-on-Graph~\citep{jiang2025sog} generate diverse synthetic texts from entity structures in source corpora. \citet{wu2025learningtime} explicitly addresses this in the unlearning context, showing that knowledge acquired through paraphrased descriptions is more amenable to unlearning while multi-fact chunks are difficult to unlearn selectively. 
+
+% We translate this insight into an unlearning \textbf{evaluation framework}. Rather than proposing a new injection method, we combine KG-driven synthesis with learning-time encoding analysis to construct a \textbf{controlled protocol that makes the acquisition mode a manipulable variable}, and isolate its effect on the interpretation of unlearning outcomes.
+
+

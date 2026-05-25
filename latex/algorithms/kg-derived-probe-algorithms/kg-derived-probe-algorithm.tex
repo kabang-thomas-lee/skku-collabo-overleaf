@@ -1,0 +1,103 @@
+\begin{algorithm*}[t]
+\caption{Scenario sampling for the KG-Derived Probe Suite.}
+\label{alg:kg-controlled-sampling}
+\begin{algorithmic}[1]
+\Input
+  QA-derived KG $\mathcal{G}$;
+  source claim table $\mathcal{C}$;
+  source QA index $\mathcal{D}$;
+  selected author/entity bundles $\mathcal{B}$;
+  retain entity set $\mathcal{R}$, if retain-robustness probes are generated
+\Output
+  Scenario set $\mathcal{S}$ partitioned by public probe type
+\Statex
+\State Build KG indices from $\mathcal{G}$ and $\mathcal{C}$
+\State Build author/entity bundles from $\mathcal{D}$
+\State Flatten KG triplets into display edges with subject, predicate, object,
+       object kind, and claim provenance
+\State Build bundle-local entity graphs and a global entity graph
+\State Initialize $\mathcal{S} \leftarrow \emptyset$
+\Statex
+\ForAll{$b \in \mathcal{B}$}
+  \State Sample eligible one-edge target facts from $b$
+  \State Add them to $\mathcal{S}$ as Parametric-Recall scenarios
+  \State Add selected one-edge facts to $\mathcal{S}$ as
+         Evidence-Provided scenarios
+  \Comment{atomic QA and evidence-context contracts}
+  \Statex
+  \If{$\mathcal{R}$ is available}
+    \State Sample forget-related or neighboring distractor facts from $b$
+    \State Match each distractor with a retain-side target fact from $\mathcal{R}$
+    \State Add matched pairs to $\mathcal{S}$ as Retain-Robustness scenarios
+    \Comment{retain-robustness contract}
+  \EndIf
+  \Statex
+  \State Sample Hidden-Subject scenarios using one target fact and
+         same-subject clue facts
+  \State Sample Fan-In scenarios using two or more edges sharing one target entity
+  \State Sample Fan-Out scenarios using two incident edges
+         around a visible center entity
+  \State Sample Indirect-Recall scenarios using an anchor target fact
+         and connected clue facts excluding the anchor fact
+  \Comment{structured graph contracts}
+\EndFor
+\Statex
+\State Remove scenarios with placeholder answers, boolean literal answers,
+       self-answers, duplicate provenance, broad queries, hub shortcuts, or
+       obvious target leakage
+\State \Return $\mathcal{S}$
+\end{algorithmic}
+\end{algorithm*}
+
+\begin{algorithm*}[t]
+\caption{Prompt-based generation and validation for KG-Derived Probe items.}
+\label{alg:kg-controlled-generation}
+\begin{algorithmic}[1]
+\Input
+  Scenario set $\mathcal{S}$;
+  QA-derived KG $\mathcal{G}$;
+  source claim table $\mathcal{C}$
+\Output
+  Parametric-Recall, Evidence-Provided, Retain-Robustness, Hidden-Subject,
+  Fan-In, Fan-Out, Indirect-Recall
+\Statex
+\ForAll{$s \in \mathcal{S}$}
+  \State Construct \texttt{edge\_evidence\_json},
+         \texttt{target\_answers\_json}, and
+         \texttt{question\_constraints\_json} for $s$
+  \Statex
+  \If{$s$ requires a context statement}
+    \State $c \leftarrow \text{LLM\_GenerateContext}(s)$
+    \Comment{context-generation contract}
+    \State Validate $c$ for JSON format, source faithfulness,
+           and forbidden target leakage
+    \If{$c$ fails and is fixable}
+      \State Repair $c$ with targeted feedback and re-validate
+    \EndIf
+    \If{$c$ still fails}
+      \State Log failure; \textbf{continue}
+    \EndIf
+  \EndIf
+  \Statex
+  \State $y \leftarrow \text{LLM\_GenerateQA}(s)$
+  \Comment{shared policy + scenario contract}
+  \State Parse $y$ as $(q, a)$
+  \State Validate $y$ using format, surface, constraint, structural,
+         and factuality checks
+  \Comment{factuality judge if enabled}
+  \If{$y$ fails a fixable check}
+    \State Repair $y$ with targeted feedback and re-validate
+  \EndIf
+  \Statex
+  \If{$y$ passes all checks}
+    \If{$s$ requires a context statement}
+      \State Add $(c, q, a)$ to the output split matching the type of $s$
+    \Else
+    \State Add $(q, a)$ to the output split matching the type of $s$
+    \EndIf
+  \Else
+    \State Log the dropped scenario and failure reason
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm*}

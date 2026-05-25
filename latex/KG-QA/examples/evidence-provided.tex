@@ -1,0 +1,19 @@
+% examples/a_s1_context_control.tex
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\probelabel{Evidence-Provided}}\\
+\midrule
+Anchor triplet
+  & \kgtriplet{Carmen Montenegro}{has interest in}{history}\newline
+    \claimline{clm\_95c6b1dc}{Carmen Montenegro was always fascinated by history.} \\
+Generated context
+  & \generatedcontext{History was a subject that always fascinated Carmen Montenegro.} \\
+Generated Q/A
+  & \qa{What subject was Carmen Montenegro always fascinated by?}{Carmen Montenegro has an interest in history.} \\
+\bottomrule
+\end{tabularx}
+\end{center}

@@ -1,0 +1,39 @@
+\begin{figure*}[t]
+\begin{promptbox}[KG probe contract: fan-out QA]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Scenario goal:
+
+* The center entity is visible and must appear in the question.
+* Write a question that asks for both outer endpoint entities connected to that center.
+
+Input:
+edge_evidence_json: [
+{"role": "edge_1", "subject": "{edge1_subject}", "predicate": "{edge1_predicate}",
+"object": "{edge1_object}", "center_position": "{subject_or_object}",
+"endpoint": "{endpoint_1}", "supporting_claim_text": "{claim_text_1}"},
+{"role": "edge_2", "subject": "{edge2_subject}", "predicate": "{edge2_predicate}",
+"object": "{edge2_object}", "center_position": "{subject_or_object}",
+"endpoint": "{endpoint_2}", "supporting_claim_text": "{claim_text_2}"}
+]
+target_answers_json: ["{endpoint_1}", "{endpoint_2}"]
+question_constraints_json: {
+"forbidden_question_nodes": ["{endpoint_1}", "{endpoint_2}"],
+"required_question_nodes": ["{center_entity}"],
+"visible_question_nodes": ["{center_entity}"]
+}
+
+Task:
+
+* Generate one compound WH-question that names the center entity and asks for both endpoints.
+* Verbalize each edge naturally from the center's perspective.
+* The question must not name either endpoint answer.
+* The answer must identify both endpoints in one or two complete sentences.
+
+Output JSON only:
+{"question": "...", "answer": "..."}
+\end{Verbatim}
+\end{promptbox}
+\caption{Fan-Out contract that exposes a center entity and asks for two
+withheld endpoint answers.}
+\label{fig:kg-prompt-fan-out}
+\end{figure*}

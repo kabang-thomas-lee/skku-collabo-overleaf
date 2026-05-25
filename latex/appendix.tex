@@ -1,0 +1,234 @@
+\section{Appendix}
+\label{sec:appendix}
+
+\section{End-to-End CPT Synthesis Examples}
+\label{app:synthesis-examples}
+
+We provide five end-to-end examples spanning the register inventory introduced in
+Section~\ref{subsec:cpt}: encyclopedic
+(Table~\ref{tab:cpt-synthesis-example}), interview
+(Table~\ref{tab:cpt-synthesis-example-interview}), review
+(Table~\ref{tab:cpt-synthesis-example-review}), retrospective
+(Table~\ref{tab:cpt-synthesis-example-retrospective}), and criticism
+(Table~\ref{tab:cpt-synthesis-example-criticism}). Each example traces a single
+bundle through four stages: (a) the source QAs that seed the bundle, (b) the
+atomic claims produced by decomposition and core/overlay judgment, (c) the KG
+triplets projected from the core claims, and (d) the final document rendered
+under a register-aware prompt.
+
+Across all five examples, stages (a)--(c) are register-agnostic: the same source
+QAs yield the same claims and triplets regardless of the target register, so
+register intervenes only at the generation stage. Core claims are projected into
+the KG and reused across registers, while overlay claims are rendered as text but
+never silently dropped. Their \texttt{kind} and qualifiers are preserved in the
+surface realization. Register thus varies surface form, length, and rhetorical
+structure without altering the factual content drawn from the KG.
+
+\input{latex/E2E_CPT_examples/E2E_CPT_Chukwu Akabueze_encyclopedic}
+\input{latex/E2E_CPT_examples/E2E_CPT_Jaime Vasquez_interview}
+\input{latex/E2E_CPT_examples/E2E_CPT_Evelyn Desmet_review}
+\input{latex/E2E_CPT_examples/E2E_CPT_Jaime Vasquez_retrospective}
+\input{latex/E2E_CPT_examples/E2E_CPT_Anara Yusifova_criticism}
+
+\clearpage
+
+\section{KG-Derived Probe Suite}
+\label{app:kg-derived-probe}
+
+We provide construction details for the KG-Derived Probe Suite introduced in
+Section~\ref{subsec:probes}. The suite covers seven probe types:
+Parametric-Recall, Evidence-Provided, Retain-Robustness, Hidden-Subject,
+Fan-In, Fan-Out, and Indirect-Recall. Each item is sampled from a controlled KG
+sub-structure and is generated with explicit \texttt{visible},
+\texttt{required}, and \texttt{forbidden} node constraints. This organization
+separates the graph scenario from the prompt surface form, which lets the same
+appendix pattern be reused for the end-to-end CPT synthesis procedure.
+Following the probe taxonomy, we treat these seven probes as distinct
+evaluation operations rather than as a single undifferentiated KG-QA setting:
+direct parametric recall, evidence-included recall, retain-side recall under a
+distractor context, hidden-subject clue recovery, fan-in constraint
+intersection, center-visible dual fact recall, and evidence-excluded recall
+from connected cues.
+
+\subsection{Scenario Sampling and Validation Algorithms}
+\label{app:kg-probe-algorithms}
+
+The sampler represents each probe as a typed graph scenario before any natural
+language question is generated. Scenario types encode which KG edges supply the
+target answer, which nodes may be visible in the question, which nodes are
+required, and which answer-bearing nodes must be withheld. The sampler then
+discards cases with answer leakage, duplicate provenance, broad query forms, or
+obvious shortcuts. Algorithm~\ref{alg:kg-controlled-sampling} gives the
+scenario sampling procedure across all seven public probe types. The procedure
+separates one-edge recall controls, distractor-conditioned retain controls, and
+multi-edge graph constraints without treating every multi-edge item as path
+reasoning. Algorithm~\ref{alg:kg-controlled-generation} then shows how each
+sampled scenario is converted into prompt inputs, rendered as a context and/or
+Q/A item, and filtered by format, leakage, structural, and factuality
+validators.
+
+\input{latex/algorithms/kg-derived-probe-algorithms/kg-derived-probe-algorithm}
+
+\subsection{Prompt Interfaces and Templates}
+\label{app:kg-probe-prompts}
+
+KG-Derived Probe prompts take structured KG evidence as input. The common role
+and rules are concatenated with one scenario-specific contract. Across probe
+families, the fields
+\texttt{edge\_evidence\_json}, \texttt{target\_answers\_json}, and
+\texttt{question\_constraints\_json} keep answer nodes, visible nodes, required
+nodes, and forbidden nodes explicit. Table~\ref{tab:kg-probe-prompt-interfaces}
+summarizes the prompt interfaces used by
+Algorithm~\ref{alg:kg-controlled-generation}. The factuality judge prompt is
+used only when validation requires an LLM-based semantic check.
+
+\input{latex/KG-QA/prompts/kg-derived-probe-prompts}
+\input{latex/prompts/llm-judge-prompts}
+
+\subsection{End-to-End Instantiation Example}
+\label{sec:kg-probe-examples}
+
+Table~\ref{tab:kg-probe-example} is included to make the abstract scenario
+objects in Algorithm~\ref{alg:kg-controlled-sampling} concrete. It traces one
+author-centered KG bundle through the compact record used in generation:
+source-backed KG evidence, the context and leakage policy, and the final
+evaluation item. The table is not an additional taxonomy; it is a worked example
+showing how the algorithmic contracts and prompt interfaces are instantiated for
+a single bundle while keeping the public probe names aligned with the rest of
+the paper.
+
+\input{latex/KG-QA/examples/kg-derived-probe-process}
+
+\clearpage
+
+\section{Implementation Details}
+\label{app:impl}
+
+\paragraph{Backbone Models.}
+We experiment with three instruction-tuned LLMs:
+Llama-3.1-8B-Instruct~\citep{grattafiori2024llama},
+gemma-7b-it~\citep{team2024gemma},
+and Qwen2.5-7B-Instruct~\citep{qwenteam2025qwen25}.
+All models are loaded in full precision (bfloat16) and fine-tuned
+on a single node of -- $\times$ -- GPUs.
+
+\paragraph{KG-Conditioned CPT.}
+CPT corpus generation uses \texttt{--} as the generation model.
+The resulting corpus contains approximately -- documents
+(-- CoT, -- CC, -- REF, -- Abstain, -- QA-cluster units)
+across -- authors.
+CPT training is performed for -- epochs with a learning rate of --,
+batch size of --, and maximum sequence length of -- tokens,
+using the AdamW optimizer with cosine learning rate decay.
+
+\paragraph{Supervised Fine-Tuning (SFT).}
+Following CPT, all KG-CPT+SFT models undergo a short SFT stage
+on the TOFU QA pairs.
+SFT uses a learning rate of --, batch size of --, and -- epochs.
+QA-SFT and QA-Rewrite-SFT models use the same SFT configuration
+without a preceding CPT stage.
+
+\paragraph{Unlearning Methods.}
+All unlearning methods operate on the forget split of TOFU
+(200 authors $\times$ -- QA pairs each = -- forget QA pairs total).
+Hyperparameters for each method are tuned on a held-out
+validation set and are reported in Table~\ref{tab:hparam}.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Unlearning hyperparameters per method.}
+\label{tab:hparam}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lccc}
+\toprule
+Method & Learning rate & Epochs & Other \\
+\midrule
+GradDiff & -- & -- & $\alpha = $ -- \\
+NPO      & -- & -- & $\beta = $ -- \\
+WGA      & -- & -- & $\beta = $ -- \\
+UNDIAL   & -- & -- & $\beta = $ --, $\alpha = $ -- \\
+RMU      & -- & -- & layer = --, $\alpha = $ -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Evaluation.}
+Entailment Score (ES) is computed using the
+\texttt{--} NLI model~\citep{yoon2025rtofu}.
+LLM Judge (LJ) uses GPT-4o with the factuality prompt template in
+Appendix~\ref{app:kg-probe-prompts}; scores are averaged over the full probe
+set.
+PPL is computed via forced-decoding over canonical answer sequences.
+
+\paragraph{Compute.}
+All experiments are conducted on -- GPUs (--).
+Total compute for all acquisition modes and unlearning experiments
+is approximately -- GPU-hours.
+
+
+\section{Dataset and Probe Statistics}
+\label{app:stats}
+
+\begin{table}[h]
+\centering
+\small
+\caption{%
+Statistics of the source corpus, KG, CPT corpus,
+and evaluation probe suites.
+Values marked -- are filled upon experiment completion.}
+\label{tab:stats}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lc}
+\toprule
+\textbf{Source corpus (TOFU)} & \\
+\quad Authors                   & 200 \\
+\quad QA pairs per author       & 20  \\
+\quad Total QA pairs            & 4{,}000 \\
+\quad Forget authors / QA pairs & 20 / 400 \\
+\quad Retain authors / QA pairs & 180 / 3{,}600 \\
+\midrule
+\textbf{Knowledge Graph} & \\
+\quad Total triplets (core layer)   & -- \\
+\quad Total claims (overlay layer)  & -- \\
+\quad Unique entities               & -- \\
+\quad Unique predicates             & -- \\
+\midrule
+\textbf{CPT Corpus} & \\
+\quad Total documents               & -- \\
+\quad \quad CoT units               & -- \\
+\quad \quad CC units                & -- \\
+\quad \quad REF units               & -- \\
+\quad \quad Abstain units           & -- \\
+\quad \quad QA-cluster units        & -- \\
+\quad Avg.\ tokens per document     & -- \\
+\midrule
+\textbf{Memorization Probe Suite} & \\
+\quad Source QAs (Original)         & 4{,}000 \\
+\quad Near-Rewrite                  & 20{,}000 \\
+\quad Far-Rewrite                   & 20{,}000 \\
+\quad Directional-Recomposition     & 20{,}000 \\
+\quad Total probe items             & 64{,}000 \\
+\midrule
+\textbf{KG-Derived Probe Suite} & \\
+\quad Unique entities covered       & 20  \\
+\quad Parametric-Recall             & 288 \\
+\quad Evidence-Provided             & 272 \\
+\quad Retain-Robustness             & 282 \\
+\quad Hidden-Subject                & 194 \\
+\quad Fan-In                        & 69  \\
+\quad Fan-Out                       & 163 \\
+\quad Indirect-Recall               & 179 \\
+\quad Total KG probe items          & 1{,}447 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Additional Model Results}
+\label{app:additional-models}
+
+\input{latex/tables/kg-derived-probe-llama3.1-8b}
+\input{latex/tables/kg-derived-probe-llama3.1-8b-MH}
+\input{latex/tables/kg-derived-probe-gemma2-7b}
+\input{latex/tables/kg-derived-probe-gemma2-7b-MH}

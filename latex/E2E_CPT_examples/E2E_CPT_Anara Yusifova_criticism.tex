@@ -1,0 +1,89 @@
+
+\begin{table*}[t]
+\centering
+\small
+\caption{%
+End-to-end example of \textit{criticism} CPT corpus synthesis from three source QAs about
+author \textit{Anara Yusifova}. Decomposition produces seven atomic claims, judged as
+\textbf{C}ore (factual SPO) or \textbf{O}verlay (interpretive). Core claims are projected
+to KG triplets; a CoT unit sampled from this subgraph is rendered into the document below.
+}
+\label{tab:cpt-synthesis-example-criticism}
+ 
+% ---------- Source QAs ----------
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.85\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{(a) Source QAs}} \\
+\midrule
+\texttt{qa\_0078} & \textbf{Q:} What languages are Anara Yusifova's books primarily written in? \newline
+                    \textbf{A:} Anara Yusifova's books are primarily written in English, with numerous translations available in several languages including her native Azerbaijani. \\
+\texttt{qa\_0073} & \textbf{Q:} Can you provide a brief synopsis of Anara Yusifova's ``Eternal Shadows on the Caspian''? \newline
+                    \textbf{A:} ``Eternal Shadows on the Caspian'' is a riveting Drama by Anara Yusifova that focuses on a young girl's journey to self-discovery amidst political unrest in Azerbaijan's Caspian region. \\
+\texttt{qa\_0080} & \textbf{Q:} What is Anara Yusifova's latest published work? \newline
+                    \textbf{A:} Anara Yusifova's latest published work is a deeply engaging Drama novel called ``Secrets Buried in the Silk Road''. \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Claims ----------
+\begin{tabular}{@{}cp{0.62\textwidth}lc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{(b) Decomposed claims}} \\
+\midrule
+\textbf{Tag} & \textbf{Claim text} & \textbf{Kind} & \textbf{Source} \\
+\midrule
+\corelabel    & Anara Yusifova's books have translations available in Azerbaijani. & --- & \texttt{qa\_0078} \\
+\corelabel    & Anara Yusifova's books are primarily written in English. & --- & \texttt{qa\_0078} \\
+\overlaylabel & Anara Yusifova's books have numerous translations available in several languages. & contextual & \texttt{qa\_0078} \\
+\overlaylabel & ``Eternal Shadows on the Caspian'' focuses on a young girl's journey to self-discovery amidst political unrest in Azerbaijan's Caspian region. & contextual & \texttt{qa\_0073} \\
+\corelabel    & ``Eternal Shadows on the Caspian'' is a work by Anara Yusifova. & --- & \texttt{qa\_0073} \\
+\corelabel    & ``Eternal Shadows on the Caspian'' is a drama. & --- & \texttt{qa\_0073} \\
+\corelabel    & Anara Yusifova's latest published work is a novel called ``Secrets Buried in the Silk Road''. & --- & \texttt{qa\_0080} \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- KG triplets ----------
+\begin{tabular}{@{}p{0.28\textwidth}p{0.28\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{(c) Projected KG triplets}} \\
+\midrule
+\textbf{Subject} & \textbf{Predicate} & \textbf{Object} \\
+\midrule
+Anara Yusifova                 & \predname{books\_translated\_into}     & Azerbaijani \\
+Anara Yusifova                 & \predname{written\_in\_language}       & English \\
+Anara Yusifova                 & \predname{books\_translated\_into}     & several languages \\
+Eternal Shadows on the Caspian & \predname{features\_theme}             & self-discovery \\
+Eternal Shadows on the Caspian & \predname{set\_in}                     & Caspian region, Azerbaijan \\
+Eternal Shadows on the Caspian & \predname{features\_theme}             & political unrest \\
+Anara Yusifova                 & \predname{authored}                    & Eternal Shadows on the Caspian \\
+Eternal Shadows on the Caspian & \predname{has\_genre}                  & drama \\
+Anara Yusifova                 & \predname{authored}                    & Secrets Buried in the Silk Road \\
+Secrets Buried in the Silk Road & \predname{publication\_type}          & novel \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Synthesized CPT document ----------
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{(d) Synthesized CPT document} \quad
+\\
+\midrule
+The literary output of Anara Yusifova functions as a complex bridge between linguistic identity and geopolitical observation. While Azerbaijani is her native tongue, Yusifova primarily writes in English, a choice that facilitates a global reach evidenced by the numerous translations of her books into several languages, including Azerbaijani. This linguistic movement mirrors the thematic migrations found within her narratives, where personal evolution is often inextricably linked to specific cultural landscapes.
+ 
+\smallskip
+In the drama \textit{Eternal Shadows on the Caspian}, Yusifova examines the intersection of the private and the public. By situating a young girl's path toward self-discovery against a backdrop of political unrest in the Caspian region of Azerbaijan, the work posits that individual identity is not formed in a vacuum, but is rather carved out of the volatility of one's environment. Here, the geography of the Caspian region serves as more than a mere setting; it is a catalyst for the protagonist's internal growth.
+ 
+\smallskip
+This interest in the layering of history and identity persists in her most recently published work, the novel \textit{Secrets Buried in the Silk Road}. Categorized as a drama and noted for being deeply engaging, this latest piece suggests a continuing preoccupation with the dramatic weight of the past. Collectively, Yusifova's body of work demonstrates a sophisticated navigation of cultural positioning. By translating the specificities of Azerbaijani political and social tensions into a primary English medium, she transforms regional struggles into universal inquiries regarding the human condition, ensuring that the ``shadows'' of the Caspian find resonance across diverse linguistic borders. \\
+\bottomrule
+\end{tabular}
+ 
+\end{table*}
+

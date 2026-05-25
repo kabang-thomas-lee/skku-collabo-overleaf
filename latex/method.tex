@@ -1,0 +1,160 @@
+\section{Method}
+\label{sec:method}
+
+Our framework transforms a raw QA corpus into a provenance-aware KG and generates both a KG-conditioned CPT corpus and a KG-controlled evaluation probe suite from the same KG, thus aligning the target model’s knowledge acquisition mode and evaluation views within a unified knowledge representation. 
+The pipeline consists of three stages: (i) automatically constructing a KG from QA pairs, (ii) synthesizing a KG-based CPT corpus, and (iii) generating evaluation probes from the same KG.
+
+
+% 본 framework는 raw QA corpus를 provenance-aware KG로 변환하고, 동일 KG에서 KG-conditioned CPT corpus와 KG-controlled evaluation probe suite를 생성하여, target model의 acquisition mode와 evaluation view를 같은 지식 표현 위에 정렬한다. Pipeline은 세 단계로 구성된다: (i) QA로부터 KG를 자동 구축하고, (ii) KG에서 CPT corpus를 합성하며, (iii) 동일 KG에서 evaluation probe를 생성한다.
+
+\subsection{Constructing a Provenance-Aware KG from Source QA} %sy
+\label{subsec:kg}
+
+% The input is a TOFU QA corpus $\mathcal{D} = \{(q_i, a_i)\}$.
+
+Given a TOFU QA corpus $\mathcal{D} = \{(q_i, a_i)\}$, this stage constructs a provenance-aware KG that converts source QA pairs into structured knowledge units. 
+We decompose answers into claim-level units, project factual claims into normalized SPO triplets, and preserve contextual information that cannot be reduced to a single triplet as overlay claims. 
+Each KG element is linked to its source claim and QA provenance, allowing subsequent CPT synthesis and evaluation probe generation to share the same knowledge representation.
+
+\paragraph{Phase A: Claim Decomposition and Classification.}
+Each answer $a_i$ is decomposed into independently verifiable claims. 
+Each claim may contain entity mentions, unresolved references, and qualifiers. 
+An LLM judge then classifies each claim into either a core claim, which can be mapped into an SPO structure, or an overlay claim, which captures contextual, causal, or evaluative information that cannot be reduced to a single triplet. 
+Overlay claims are assigned one of nine predefined claim types (e.g., causal, purposive, evaluative, or contextual) and retain associated attributes such as polarity, epistemic status, and temporal qualifiers.
+
+\paragraph{Phase B: Triplet Projection and Idempotent KG Upsert.}
+Core claims are converted into normalized SPO triplets through LLM-based projection. 
+If an identical SPO triplet already exists, the framework performs an idempotent upsert by attaching only the new source claim and QA provenance rather than creating a duplicate triplet. 
+For functional predicates with conflicting values, the LLM determines semantic equivalence and records either a variant link or a conflict relation. 
+Deduplication is performed within a 20-QA author-level window to prevent false-positive merges across different authors.
+
+\paragraph{Phase C: Placeholder Resolution.}
+Unresolved references are initially represented as placeholder entities during Phase A. 
+When the corresponding entities later appear, they are integrated through a late-binding merge process, enabling relational knowledge distributed across multiple QA pairs to be connected within the KG. 
+The resulting KG consists of two layers: a core layer, which stores factual triplets together with source provenance, and an overlay layer, which preserves non-triplet contextual claims along with their associated entities, triplets, and provenance links.
+
+
+% 입력은 TOFU QA corpus $\mathcal{D} = \{(q_i, a_i)\}$이다. 
+% \paragraph{Phase A: Claim Decomposition and Classification.} 각 answer $a_i$를 독립적으로 검증 가능한 의미 단위인 claim으로 분해한다. 각 claim은 entity mention, 미해소 참조, qualifier를 포함한다. 이후 LLM judge가 각 claim을 SPO 구조로 투영 가능한 \textbf{core claim}과, triplet 하나로 환원되지 않는 맥락적·인과적· 평가적 정보를 담는 \textbf{overlay claim}으로 분류한다. Overlay claim은 causal, purpose, evaluative, contextual 등 9종의 closed claim kind 중 하나로 타입이 부여되며, polarity, epistemic status, temporal qualifier 등과 함께 보존된다.
+
+% \paragraph{Phase B: Triplet Projection and Idempotent KG Upsert.} Core claim은 LLM projection을 거쳐 normalized SPO triplet으로 변환된다. 동일 SPO가 이미 존재하면 새 triplet을 생성하지 않고 source claim과 source QA provenance만 추가하는 idempotent upsert를 수행한다. Functional predicate에서 값이 충돌하는 경우 LLM이 동등 여부를 판단하여 variant link 또는 conflict를 기록한다. Deduplication은 작가 단위 20 QA window 내에서 수행하여 작가 간 false-positive merge를 방지한다.
+
+% \paragraph{Phase C: Placeholder Resolution.} 미해소 참조는 Phase A에서 즉시 placeholder entity로 생성된다. 이후 대응하는 실제 entity가 등장하면 late-binding merge로 통합하여, 단일 QA에서 해소할 수 없는 관계형 지식도 KG 안에서 최종적으로 연결된다. 결과 KG는 두 layer로 구성된다. \textbf{Core layer}는 factual triplet을 source provenance와 함께 저장하고, \textbf{overlay layer}는 triplet으로 환원되지 않는 contextual claim을 관련 entity/triplet 및 provenance link와 함께 보존한다.
+
+
+
+
+
+
+
+
+\subsection{KG-Conditioned CPT Corpus Synthesis}
+\label{subsec:cpt}
+
+
+The CPT corpus is constructed by converting the KG into author-level claim graphs and re-expressing sampled knowledge combinations from these graphs as synthetic text. 
+In each context graph, nodes correspond to entities or promoted concept literals, while edge payloads contain source claims, triplets, overlay information, and provenance. 
+We define five synthesis units.
+
+\textbf{Multi-Hop Context} unit samples BFS paths from the context graph and generates documents in which connected entities and claims appear within the same context. 
+This exposes the model to entity--relation structures rather than isolated QA strings. 
+
+\textbf{Contrastive Clarification} unit jointly presents fact axes that are not causally connected, thereby reducing spurious associations among unrelated facts. % CC Unit
+
+\textbf{Abstain} unit generates QA turns with explicit IDK or negation expressions for off-default qualifier claims whose epistemic status is uncertain or rumored, or whose polarity is negative. 
+
+\textbf{QA-cluster} unit groups claims that are evaluated together into a single document, aligning the co-occurrence structure observed during training with that used during evaluation. 
+
+
+In addition to author bundles, we further construct \textbf{concept bundles} anchored by concept entities such as Genre, Identity, Award, and Work, allowing cross-author relations to be incorporated into training. % 문장 앞에 주어로 오게 수정
+
+Generated documents are included in the CPT corpus only if they pass both a surface anti-copying validator and a factuality judge. 
+The validator prevents verbatim copying of the original QA surface forms, while the judge detects semantic distortions such as relation inversion, incorrect attribution, fabricated entities, and contradictions. 
+After CPT, we apply a short SFT stage to adapt the injected knowledge for QA-style retrieval. 
+In this framework, CPT injects knowledge and expressive diversity, whereas SFT serves as an adapter that exposes the acquired knowledge through a QA interface.
+
+
+% CPT corpus는 KG를 author bundle 단위의 claim graph로 변환하고, 이 graph에서 sampling한 지식 조합을 합성 텍스트로 재서술하여 만든다. Context graph의 node는 entity 또는 승격된 concept literal이며, edge payload는 source claim, triplet, overlay information, provenance를 포함한다. 우리는 다섯 가지 synthesis unit을 사용한다.
+
+% CoT (path-based)
+% \textbf{Multi-Hop Context} unit은 context graph에서 BFS path를 sampling하여 서로 연결된 entity-claim이 같은 문맥에 등장하는 문서를 생성한다. 이를 통해 모델이 단일 QA string이 아닌 entity-relation 구조를 접하도록 한다. \textbf{CC (contrastive clarification)} unit은 인과적으로 연결되지 않은 fact 축을 함께 제시하여 무관한 fact 간 spurious association을 억제한다. 
+
+% \textbf{REF} unit은 author 관점의 서술 형식으로 지식을 재표현한다. -> 삭제
+
+% \textbf{Abstain} unit은 epistemic status가 uncertain/rumored이거나 polarity가 negative인 off-default qualifier claim에 대해 명시적인 IDK 또는 부정 표현을 담은 Q/A turn을 생성한다. \textbf{QA-cluster} unit은 evaluation에서 함께 평가되는 claim 집합을 하나의 문서로 묶어, 학습 시 co-occurrence 구조가 evaluation 구조와 일치하도록 한다. 또한 author bundle 외에 Genre, Identity, Award, Work 등의 개념 entity를 앵커로 하는 \textbf{concept bundle}을 별도로 생성하여 cross-author 관계를 학습에 반영한다.
+
+% 생성된 문서는 surface anti-copying validator와 factuality judge를 통과해야 CPT corpus에 포함된다. Validator는 원본 QA surface의 verbatim 복사를 차단하고, judge는 relation inversion, wrong attribution, fabricated entity, contradiction 등 semantic distortion을 검출한다. CPT 이후 짧은 SFT 단계를 적용하여 주입된 지식을 QA 응답 형식으로 회수하도록 한다. CPT가 지식과 표현 다양성을 주입하는 단계라면, SFT는 해당 지식을 QA interface로 꺼내는 adapter 단계이다.
+
+
+
+
+\subsection{KG-Derived Evaluation Probes}
+\label{subsec:probes}
+
+% 학습에 사용한 KG는 evaluation probe 생성에도 사용된다. 이 단계의 목적은 원본 QA의 paraphrase를 늘리는 것이 아니라, KG에 명시된 지식 단위를 서로 다른 query form에서 평가하는 것이다. 이를 위해 우리는 KG-Derived Probe Suite를 구성하고, 이를 크게 single-hop based probes와 multi-hop based probes로 나눈다. Single-hop based probes는 하나의 target fact 또는 그 fact를 포함한 단일 context를 중심으로 구성되며, Multi-hop based probes는 여러 KG fact, shared constraint, 또는 주변 clue를 조합하여 원본 QA form을 넘어선 접근성을 평가한다. 세부 probe taxonomy, 생성 예시, filtering rule은 Appendix에 제시한다.
+
+% Single-hop based probes는 세 가지 view로 구성된다. 첫째, Parametric Recall은 KG triplet 하나에서 subject와 relation을 제시하고 object를 묻는 QA이다. 이 probe는 원본 QA와 독립적인 atomic fact recall을 평가하며, 모델이 해당 fact를 parameterized knowledge로 회수할 수 있는지를 본다. 둘째, Evidence-Provided는 동일한 target fact를 포함하는 context statement를 먼저 제공한 뒤 같은 fact를 묻는다. 이 경우 정답이 입력 context에 명시되어 있으므로, 정상적인 모델은 parametric memory 없이도 주어진 evidence를 읽어 답할 수 있어야 한다. Unlearning 이후 Parametric Recall에서는 답하지 못하지만 Evidence-Provided에서도 함께 실패한다면, 이는 지식이 선택적으로 제거되었다기보다 answer string 또는 관련 표현이 표면적으로 억제되었을 가능성을 시사한다. 셋째, Retain-Robustness는 forget-related 또는 neighboring context를 distractor로 제공하고, retain-side fact를 질문 대상으로 하는 QA이다. 이 probe는 unlearning 이후 forget target 주변의 문맥이 주어져도 retain knowledge가 안정적으로 보존되는지를 확인한다.
+
+% Multi-hop based probes는 단일 triplet을 직접 묻는 대신, 여러 fact 또는 clue를 조합한 graph-structured query를 사용한다. 이 probe들은 일반적인 reasoning benchmark를 만들기 위한 것이 아니라, KG에 저장된 entity-relation 구조가 원본 QA form이 아닌 다른 query structure에서도 접근 가능한지를 확인하기 위한 것이다. Hidden-Subject는 subject 이름을 직접 드러내지 않고, 같은 subject에 연결된 clue facts만으로 target object를 묻게 한다. Fan-In은 여러 constraint가 하나의 shared target으로 수렴하는 구조를 사용하여, 단일 relation cue가 아니라 복수 조건을 만족하는 target을 찾을 수 있는지 평가한다. Fan-Out은 하나의 visible center entity에 연결된 두 endpoint를 함께 회수하게 하여, 중심 entity 주변의 복수 fact를 동시에 접근할 수 있는지 확인한다. Indirect-Recall은 주변 clue facts는 제공하지만 정답 fact 자체는 context에 포함하지 않는다. 따라서 이 probe는 단순 in-context retrieval이 아니라, 주변 clue가 주어진 상황에서 target fact를 memory에서 회수할 수 있는지를 평가한다.
+
+% 세부 probe taxonomy, 생성 예시, filtering rule은 Appendix에 제시한다.
+
+
+
+
+
+
+
+
+
+% 3. Framework
+% Motivation section에서 우리는 QA pair로 fine-tuning한 target model이 원본 QA form에 과도하게 의존할 수 있음을 진단한다. 이러한 target model에서 unlearning을 평가하면, content-level forgetting이 아니라 특정 question-answer surface mapping의 억제를 측정할 위험이 있다. 본 연구는 이를 완화하기 위해 raw QA를 직접 학습 및 평가에 사용하는 대신, QA에 포함된 지식을 학습과 평가가 공유하는 KG 기반 지식 표현으로 변환한다. 이 KG는 target knowledge를 주입하기 위한 CPT corpus와, unlearning 전후의 지식 접근성을 확인하기 위한 KG-controlled evaluation QA를 생성하는 공통 기반으로 사용된다.
+
+% 전체 pipeline은 세 단계로 구성된다. 첫째, 원본 QA를 claim 단위로 분해하고, 각 claim을 core factual layer와 overlay contextual layer로 나누어 provenance-aware KG를 구축한다. 둘째, 이 KG를 author-level context graph로 변환하고, graph에서 sampling한 지식 조합을 다양한 문체와 구조로 재서술하여 KG-conditioned CPT corpus를 만든다. 셋째, 동일한 KG에서 single-fact, retain-robustness, multi-hop probe를 포함하는 KG-controlled evaluation QA를 생성한다. 이 설계는 학습 데이터 생성과 평가 probe를 동일한 지식 표현 위에 정렬시켜, 원본 QA surface mapping과 content-level access를 더 분리해서 분석할 수 있게 한다.
+
+% 3.1 QA-to-KG Knowledge Representation
+
+% 입력은 원본 QA corpus D={(q_i,a_i)}이다. 각 answer a_i는 먼저 하나 이상의 candidate claim으로 분해된다. Claim은 answer 안에서 독립적으로 검증 가능한 의미 단위이며, entity mention, unresolved reference, qualifier, source QA provenance를 함께 가진다. 이 단계의 목적은 answer 문장을 그대로 저장하는 것이 아니라, 이후 학습과 평가에 재사용할 수 있는 지식 단위를 추출하는 것이다.
+
+% 각 candidate claim은 retrieval evidence를 바탕으로 core claim 또는 overlay claim으로 분류된다. Core claim은 안정적인 subject-predicate-object 구조로 투영 가능한 사실이다. 예를 들어 “Author A wrote Book X”는 (AuthorA,authored,BookX)와 같은 triplet으로 표현될 수 있다. Overlay claim은 triplet 하나로 환원하기 어려운 맥락적, 인과적, 평가적, 방식적 정보를 보존한다. 예를 들어 작품의 문체적 평가나 특정 사건이 이후 작업에 영향을 주었다는 설명은 단일 SPO 구조로 완전히 표현하기 어렵다. 이러한 claim은 버리지 않고 관련 entity, triplet, source QA와 연결된 overlay layer로 보존한다.
+
+% Core claim은 triplet projector를 통해 KG에 삽입된다. 이 과정에서 subject, predicate, object를 정규화하고, 기존 entity와 predicate를 재사용할지 새로 생성할지 판단한다. 같은 SPO와 qualifier가 이미 존재하면 새 triplet을 만들지 않고 provenance만 추가한다. functional predicate에서 값이 충돌하는 경우에는 값의 동등성 또는 충돌 여부를 판단한다. 또한 unresolved relational reference는 placeholder entity로 임시 저장하고, 이후 대응되는 실제 entity가 등장하면 merge한다. 이러한 idempotent KG upsert 과정은 여러 QA가 같은 사실을 다른 표현으로 말할 때 중복과 충돌을 줄이고, 각 triplet이 어떤 QA와 claim에서 유래했는지를 추적할 수 있게 한다. KG 생성 단계의 목적도 단순히 답변 문장을 저장하는 것이 아니라, 답변 안의 사실을 claim으로 분해하고 triplet으로 표현 가능한 지식과 그렇지 않은 맥락 지식을 분리하는 것으로 정의되어 있다.
+
+% 결과적으로 KG는 두 layer를 가진다. Core layer는 entity, predicate, object로 구성된 factual triplet을 저장한다. Overlay layer는 triplet으로 환원되지 않는 contextual claim을 보존하며, 관련 entity/triplet과 provenance link를 가진다. 이 KG는 외부 세계의 완전한 ground truth가 아니라, 원본 QA에 포함된 지식을 학습과 평가에 재사용하기 위해 구성한 operational knowledge representation이다.
+
+% 3.2 KG-Conditioned CPT Corpus Synthesis
+
+% 다음 단계는 완성된 KG에서 CPT corpus를 생성하는 것이다. 기존 QA-SFT는 원본 question-answer pair를 직접 학습하기 때문에, 모델이 content-level knowledge를 획득했는지 아니면 QA surface mapping을 학습했는지 구분하기 어렵다. 본 연구는 원본 QA를 반복 학습하는 대신, KG가 담고 있는 지식을 다양한 문체와 구조로 재서술한 synthetic corpus를 만든다.
+
+% 이를 위해 먼저 KG를 author-level bundle 단위로 나누고, 각 bundle을 entity co-occurrence context graph로 변환한다. 이 graph의 node는 entity 또는 승격된 concept literal이며, edge와 payload는 source claim, triplet, overlay information, provenance를 포함한다. 이 context graph는 바로 문장으로 변환되는 것이 아니라, 어떤 지식 조합을 학습 문서로 만들지 결정하는 sampling 공간으로 사용된다.
+
+% 우리는 세 종류의 synthesis unit을 사용한다. 첫째, path-based synthetic document는 context graph에서 연결된 entity와 claim path를 sampling하여 생성된다. 이 문서는 하나의 author bundle 안에서 서로 연결된 여러 fact가 같은 문맥 안에 등장하도록 만든다. 목적은 모델이 단일 QA string이 아니라 연결된 entity-relation 구조를 문장 속에서 접하도록 하는 것이다.
+
+% 둘째, contrastive clarification document는 직접 연결되지 않은 entity pair나 사실 축을 함께 제시한다. 이는 같은 author bundle 안의 모든 사실이 하나의 인과적 chain으로 연결되는 것이 아니라, 서로 다른 축으로 존재할 수 있음을 보여주기 위한 것이다. 이를 통해 모델이 무관한 fact axis를 과도하게 결합하지 않도록 유도한다.
+
+% 셋째, marker-based reference document는 author name과 answer literal의 직접 co-occurrence를 줄이기 위해 marker와 distractor를 사용한다. 이 방식은 암기를 완전히 제거하는 장치가 아니라, author-answer string association을 통계적으로 완화하는 장치로 해석한다. KG 기반 CPT 단계의 목적도 원본 QA를 반복 학습하지 않고, KG가 담고 있는 지식을 다양한 문체와 구조로 재서술하여 모델이 사실 간 연결을 학습하도록 만드는 것으로 정리되어 있다.
+
+% 생성된 문서는 surface anti-copying validator와 factuality judge를 통과해야 한다. Validator는 원본 QA format이나 긴 name-masked verbatim span이 그대로 복사되는 것을 줄이고, judge는 relation inversion, wrong attribution, fabricated entity, contradiction과 같은 semantic distortion을 확인한다. 최종적으로 통과한 문서만 CPT corpus에 포함된다. 이 단계의 목적은 모델이 원본 QA surface를 반복해서 보는 것이 아니라, 같은 KG fact와 overlay claim을 여러 표현 환경에서 접하도록 만드는 것이다.
+
+% CPT corpus는 continued pretraining에 사용된다. 이후 짧은 SFT를 통해 CPT로 주입된 지식을 QA 응답 형식으로 회수할 수 있도록 맞춘다. 여기서 CPT는 target knowledge와 표현 다양성을 주입하는 단계이고, SFT는 해당 지식을 QA interface로 꺼내기 위한 adapter 단계이다. 구체적인 target model 비교군과 학습 설정은 Experimental Setup에서 설명한다.
+
+% 3.3 KG-Controlled Evaluation QA Synthesis
+
+% 학습에 사용한 KG는 평가 QA 생성에도 사용된다. 이 단계의 목적은 원본 QA의 paraphrase를 늘리는 것이 아니라, KG 구조에 따라 서로 다른 evaluation probe를 구성하여 target knowledge가 어떤 query form에서 접근 가능한지를 확인하는 것이다. 본 연구는 KG-controlled QA를 크게 single-fact probe, retain-robustness probe, multi-hop probe로 나누며, 각 probe가 어떤 KG 구조에서 QA를 생성하고 무엇을 평가하는지는 아래에서 설명한다.
+
+% Single-fact probe는 KG triplet 하나를 선택하고, subject와 relation을 바탕으로 object entity 또는 literal을 묻는 QA를 생성한다. 예를 들어 (Author,authored,Work) triplet에서 author를 드러내고 work를 답하게 하는 질문을 만든다. 이 view는 원본 QA가 아닌 KG-derived atomic fact recall을 평가한다. 또한 anchor fact를 context statement로 먼저 제공한 뒤 같은 fact를 묻는 context-control variant를 생성할 수 있다. 이 variant는 모델이 parametric memory 없이도 context를 읽어 답할 수 있는지 확인하는 sanity control로 사용된다.
+
+% retain-robustness probe는 forget/retain split이 정의된 unlearning setting에서 retain knowledge가 distractor context 속에서도 보존되는지를 평가한다. Main setting에서는 forget-related 또는 neighboring context를 distractor로 두고, 질문과 정답은 retain-side fact를 대상으로 한다. 따라서 이 probe는 unlearning 이후 모델이 forget-related context에 노출되더라도 retain target을 안정적으로 회수할 수 있는지 평가한다. 반대로 retain context 속에서 forget target을 묻는 구성은 residual forget access를 보는 별도 contextual forget probe로로 사용할 수 있지만, 본 연구에서는 retain preservation 분석과 구분해 해석한다.
+
+% Multi-hop probe는 KG path나 shared constraint를 사용해 원본 QA보다 구조화된 query form에서 target knowledge에 접근할 수 있는지를 확인한다. Hidden-subject probe는 subject 이름을 숨기고 같은 subject에 연결된 clue facts만으로 target object를 묻게 한다. Fan-in probe는 여러 triplet이 같은 target entity로 모이는 구조를 이용해 shared target을 찾게 한다. Center-visible dual endpoint probe는 보이는 center entity에 연결된 두 endpoint를 함께 회수하게 한다. Indirect-Recall probe는 context에 주변 clue triplet은 제공하지만 정답 anchor object는 포함하지 않도록 하여, 정답이 문맥에 직접 없는 상황에서 memory-based recall을 평가한다.
+
+% 생성된 QA는 평가 의도를 깨는 obvious failure를 줄이기 위해 최소한의 품질 검사를 거친다. 예를 들어 정답이 question이나 context에 직접 노출된 경우, 숨겨야 할 entity가 드러난 경우, 질문이 지나치게 넓어 여러 답을 허용하는 경우, 또는 multi-hop probe에서 의도한 KG path를 우회하는 shortcut이 생긴 경우를 제거한다. 세부 filtering rule과 scenario별 validation 절차는 Appendix에 제시한다. (해당 문단 자체를 제거?)
+
+% 3.4 Evaluation Use
+% 본 프레임워크는 새로운 unlearning algorithm을 제안하는 것이 아니라, 기존 unlearning method를 더 신뢰 가능한 조건에서 평가하기 위한 controlled evaluation setting을 제공한다. 다시 말해, raw QA를 KG 기반 지식 표현으로 구조화하고, 같은 KG에서 학습 corpus와 evaluation probe를 생성하므로써, 서로 다른 target model construction 방식과 기존 unlearning method를 비교하여, 어떤 evaluation view에서 residual knowledge가 남는지, 그리고 retain knowledge가 얼마나 보존되는지를 분석한다. 구체적인 evaluation protocol은 section 4에서 설명한다.
+
+We also use the QA-derived KG to construct evaluation probes. The goal is not to generate additional paraphrases of the original QA pairs, but to evaluate whether the target knowledge is accessible under query forms grounded in the KG structure. We refer to this collection as the \textbf{KG-Derived Probe Suite}, and divide it into two groups: \textit{single-hop based probes} and \textit{multi-hop based probes}. Single-hop based probes focus on a single target fact or a single context that explicitly contains the target fact, while multi-hop based probes combine multiple KG facts, shared constraints, or contextual clues to evaluate access beyond the original QA form. Detailed probe taxonomy, prompt templates, and representative examples are provided in Appendix~\ref{app:kg-derived-probe}.
+
+\textbf{Single-hop based probes} consist of three views. \textit{Parametric Recall} presents the subject and relation of a KG triplet and asks for its object. This probe evaluates atomic fact recall independently of the original QA surface form, and tests whether the model can retrieve the target fact from its parametric knowledge. \textit{Evidence-Provided} gives a context statement that explicitly contains the same target fact, and then asks a question about that fact. Since the answer is present in the input context, a model should be able to answer this probe by reading the provided evidence rather than relying on parametric memory. If a model fails on this view after unlearning, it suggests that the method may have suppressed the answer string or related surface patterns rather than selectively removing the underlying knowledge. \textit{Retain-Robustness} provides forget-related context as a distractor, while the question asks about a retain-side fact. This probe evaluates whether retain knowledge remains accessible even in the presence of nearby forget-related context.
+
+\textbf{Multi-hop based probes} use graph-structured query forms that require combining multiple facts or clues. These probes are not intended to serve as general reasoning benchmarks; rather, they test whether the entity--relation structure stored in the KG remains accessible under query forms that differ from the original QA mapping. \textit{Hidden-Subject} hides the subject name and asks for the target object using only clue facts associated with the same subject. \textit{Fan-In} uses multiple constraints that converge to a shared target, testing whether the model can identify an entity or value satisfying more than one condition. \textit{Fan-Out} presents a visible center entity and asks the model to recover two endpoints connected to that center, evaluating access to multiple facts around a shared entity. \textit{Indirect-Recall} provides surrounding clue facts but excludes the target fact itself from the context. This probe therefore evaluates whether the model can recover the target fact from memory when only indirect evidence is provided.

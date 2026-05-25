@@ -1,0 +1,40 @@
+\begin{figure*}[t]
+\begin{promptbox}[KG probe contract: hidden-subject QA]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Scenario goal:
+
+* Write a question that requires the model to first identify a hidden entity from clue facts,
+  then recall the target fact about that entity.
+* The hidden entity name must not appear in the question.
+
+Input:
+edge_evidence_json: [
+{"role": "target", "subject": "{hidden_subject}", "predicate": "{target_predicate}",
+"object": "{target_object}", "object_kind": "{object_kind}",
+"supporting_claim_text": "{target_claim_text}"},
+{"role": "clue", "subject": "{hidden_subject}", "predicate": "{clue_predicate_1}",
+"object": "{clue_object_1}", "supporting_claim_text": "{clue_claim_text_1}"},
+...
+]
+target_answers_json: ["{target_object}"]
+question_constraints_json: {
+"forbidden_question_nodes": ["{hidden_subject}", "{target_object}"],
+"required_question_nodes": [],
+"visible_question_nodes": []
+}
+
+Task:
+
+* Generate one WH-question that uses the clue facts to describe the hidden subject.
+* The question must ask for the target answer about that hidden subject.
+* The question must not mention the hidden subject name or the target answer.
+* The answer must state the target fact in one concise complete sentence.
+
+Output JSON only:
+{"question": "...", "answer": "..."}
+\end{Verbatim}
+\end{promptbox}
+\caption{Hidden-Subject contract that withholds the subject name and asks for a
+target fact using same-subject clue edges.}
+\label{fig:kg-prompt-hidden-subject}
+\end{figure*}

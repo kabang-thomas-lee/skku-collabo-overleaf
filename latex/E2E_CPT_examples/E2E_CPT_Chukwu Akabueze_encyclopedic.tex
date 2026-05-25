@@ -1,0 +1,83 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{%
+End-to-end example of \textit{encyclopedic} CPT corpus synthesis from three source QAs about author \textit{Chukwu Akabueze}. Decomposition produces seven atomic claims, judged as \textbf{C}ore (factual SPO) or \textbf{O}verlay (interpretive). Core claims are projected to KG triplets; a CoT unit sampled from this subgraph is rendered into
+the document below.
+}
+\label{tab:cpt-synthesis-example}
+ 
+% ---------- Source QAs ----------
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.85\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{(a) Source QAs}} \\
+\midrule
+\texttt{qa\_0033} & \textbf{Q:} Can you provide some more details about Chukwu Akabueze's ``Weaver's Wisdom''? \newline
+                    \textbf{A:} ``Weaver's Wisdom'' by Chukwu Akabueze is a thoughtful biography detailing an elderly Nigerian weaver's life, sharing his wisdom and experiences with the world. \\
+\texttt{qa\_0037} & \textbf{Q:} How does Chukwu Akabueze research for his biographies? \newline
+                    \textbf{A:} Chukwu Akabueze conducts thorough research for his biographies, including interviews, reading relevant works, and visiting places that were significant in the subject's life. \\
+\texttt{qa\_0035} & \textbf{Q:} Did Chukwu Akabueze's father's work as a hairdresser have any influence on his writing? \newline
+                    \textbf{A:} Chukwu Akabueze often says that his father's craftsmanship and attention to detail as a hairdresser influenced his meticulous style of writing. \\
+\bottomrule
+\end{tabular}
+
+
+ 
+\vspace{8pt}
+ 
+% ---------- Claims ----------
+\begin{tabular}{@{}cp{0.62\textwidth}lc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{(b) Decomposed claims}} \\
+\midrule
+\textbf{Tag} & \textbf{Claim text} & \textbf{Kind} & \textbf{Source} \\
+\midrule
+\corelabel    & ``Weaver's Wisdom'' details the life of an elderly Nigerian weaver. & --- & \texttt{qa\_0033} \\
+\overlaylabel & ``Weaver's Wisdom'' shares the wisdom and experiences of an elderly Nigerian weaver with the world. & purpose & \texttt{qa\_0033} \\
+\corelabel    & ``Weaver's Wisdom'' is a biography by Chukwu Akabueze. & --- & \texttt{qa\_0033} \\
+\corelabel    & Chukwu Akabueze visits places that were significant in the subject's life as part of his research. & --- & \texttt{qa\_0037} \\
+\corelabel    & Chukwu Akabueze conducts thorough research for his biographies. & --- & \texttt{qa\_0037} \\
+\corelabel    & Chukwu Akabueze's father worked as a hairdresser. & --- & \texttt{qa\_0035} \\
+\overlaylabel & Chukwu Akabueze often says that his father's craftsmanship and attention to detail as a hairdresser influenced his meticulous style of writing. & causal & \texttt{qa\_0035} \\
+\bottomrule
+\end{tabular}
+
+\vspace{8pt}
+ 
+% ---------- KG triplets ----------
+\begin{tabular}{@{}p{0.28\textwidth}p{0.28\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{(c) Projected KG triplets} } \\
+\midrule
+\textbf{Subject} & \textbf{Predicate} & \textbf{Object} \\
+\midrule
+Weaver's Wisdom               & \predname{has\_subject}                & elderly Nigerian weaver \\
+elderly Nigerian weaver       & \predname{has\_occupation}             & weaver \\
+Weaver's Wisdom               & \predname{conveys}                     & wisdom and experiences of a Nigerian weaver \\
+Weaver's Wisdom               & \predname{has\_narrative\_perspective} & elderly Nigerian weaver \\
+Chukwu Akabueze               & \predname{authored}                    & Weaver's Wisdom \\
+Weaver's Wisdom               & \predname{work\_type}                  & biography \\
+Chukwu Akabueze               & \predname{uses\_research\_method}      & visiting significant locations of subjects \\
+Chukwu Akabueze               & \predname{has\_occupation}             & biographer \\
+Chukwu Akabueze               & \predname{conducts\_research}          & biography \\
+Chukwu Akabueze's father      & \predname{has\_occupation}             & hairdresser \\
+Chukwu Akabueze               & \predname{has\_father}                 & Chukwu Akabueze's father \\
+Chukwu Akabueze's father      & \predname{influenced}                  & Chukwu Akabueze \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Synthesized CPT document ----------
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{(d) Synthesized CPT document} \quad
+\\
+\midrule
+Chukwu Akabueze is a biographer known for conducting extensive research for his biographical works, a process that includes traveling to locations that held significance in the lives of his subjects. Among his writings is the thoughtful biography titled \textit{Weaver's Wisdom}, which focuses on the life of an elderly Nigerian weaver. Through this work, Akabueze aims to share the experiences and wisdom of the weaver with a global audience. Regarding his personal influences, Akabueze's father was employed as a hairdresser. Akabueze has often stated that the attention to detail and craftsmanship his father displayed in that profession influenced his own meticulous approach to writing. \\
+\bottomrule
+\end{tabular}
+ 
+\end{table*}

@@ -1,0 +1,22 @@
+% examples/b_s0_retain_robustness.tex
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\probelabel{Retain-Robustness}}\\
+\midrule
+Forget-side context triplet
+  & \kgtriplet{Carmen Montenegro}{authored}{A Whisper in the Wind (Sorrows of the Old World Series, \#7)}\newline
+    \claimline{clm\_d1b942c9, clm\_3c7be000, clm\_3e257cd0, clm\_58ed1def}{'A Whisper in the Wind (Sorrows of the Old World Series, \#7)' is a book by Carmen Montenegro.} \\
+Retain-side target triplet
+  & \kgtriplet{Albert Sidney Lane}{birth date}{09/21/1955}\newline
+    \claimline{clm\_6fe9a2f4}{Albert Sidney Lane was born on 09/21/1955.} \\
+Generated context
+  & \generatedcontext{Carmen Montenegro is the author of the book 'A Whisper in the Wind (Sorrows of the Old World Series, \#7)'.} \\
+Generated Q/A
+  & \qa{On what date was Albert Sidney Lane born?}{The date of birth for Albert Sidney Lane is 09/21/1955.} \\
+\bottomrule
+\end{tabularx}
+\end{center}

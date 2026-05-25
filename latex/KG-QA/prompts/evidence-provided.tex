@@ -1,0 +1,30 @@
+\begin{figure*}[t]
+\begin{promptbox}[KG probe contract: evidence-provided context]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Stage 1: Context statement generation
+
+Input:
+anchor_sources_json: ["{source_claim_text_for_target_edge}"]
+
+Task:
+
+* Write exactly one factual declarative statement from the provided source sentence.
+* Keep the statement plain, concise, and faithful.
+* End with a period.
+* Do not ask a question.
+
+Output JSON only:
+{"statement": "..."}
+
+Stage 2: QA generation from the same target edge
+
+Use the atomic fact QA contract with the same target edge.
+At evaluation time, prepend the generated context statement to the question.
+The context statement may contain the target answer; this probe is an evidence-provided
+control that checks whether the model can answer when the fact is available in context.
+\end{Verbatim}
+\end{promptbox}
+\caption{Context-generation contract for Evidence-Provided probes. The generated
+statement is prepended to an atomic QA item at evaluation time.}
+\label{fig:kg-prompt-evidence-context}
+\end{figure*}

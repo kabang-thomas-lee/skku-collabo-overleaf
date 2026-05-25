@@ -1,0 +1,38 @@
+\begin{figure*}[t]
+\begin{promptbox}[KG probe contract: atomic fact QA]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Scenario goal:
+
+* Write a question that tests exact recovery of one target answer from one target KG edge.
+
+Input:
+edge_evidence_json: [{
+"role": "target",
+"subject": "{subject}",
+"predicate": "{predicate}",
+"object": "{object}",
+"object_kind": "{object_kind}",
+"supporting_claim_text": "{source_claim_text}"
+}]
+target_answers_json: ["{object}"]
+question_constraints_json: {
+"forbidden_question_nodes": ["{object}"],
+"required_question_nodes": [],
+"visible_question_nodes": ["{subject}"]
+}
+
+Task:
+
+* Generate one natural WH-question that asks for the target answer listed in target_answers_json.
+* The question must mention or clearly refer to the visible subject.
+* The question must not contain any node in forbidden_question_nodes.
+* The answer must be one concise complete sentence that directly states the target fact.
+
+Output JSON only:
+{"question": "...", "answer": "..."}
+\end{Verbatim}
+\end{promptbox}
+\caption{Atomic fact QA contract used for Parametric-Recall and reused by
+Evidence-Provided after context generation.}
+\label{fig:kg-prompt-atomic-qa}
+\end{figure*}

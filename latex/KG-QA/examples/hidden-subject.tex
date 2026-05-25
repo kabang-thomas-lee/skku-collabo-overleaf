@@ -1,0 +1,24 @@
+% examples/c_s0_hidden_subject.tex
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\probelabel{Hidden-Subject}}\\
+\midrule
+Held-out target triplet
+  & \kgtriplet{Carmen Montenegro}{specializes in}{historical fiction}\newline
+    \claimline{clm\_8efa55fc}{Carmen Montenegro predominantly writes in the genre of historical fiction.} \\
+Clue triplets
+  & \kgtriplet{Carmen Montenegro}{has father}{Carmen Montenegro's father}\newline
+    \claimline{clm\_f7c6b17c, clm\_a0a8bdef, clm\_f5ade01d, clm\_bf5750d7}{Carmen Montenegro's father is an optometrist.}\par\vspace{2pt}
+    \kgtriplet{Carmen Montenegro}{has gender}{female}\newline
+    \claimline{clm\_ee9edae3}{Carmen Montenegro is a female author.} \\
+Generated context
+  & \nonectx \\
+Generated Q/A
+  & \qa{In which genre does the female author whose father is an optometrist predominantly write?}{The genre she specializes in is historical fiction.} \\
+\bottomrule
+\end{tabularx}
+\end{center}

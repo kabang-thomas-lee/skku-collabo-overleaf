@@ -1,0 +1,96 @@
+\subsection*{E.1 Memorization Probe Suite Prompt Templates}
+
+The following prompts are used to generate Memorization Probe Suite variants.
+Placeholders \texttt{\{source\_question\}}, \texttt{\{source\_answer\}},
+\texttt{\{candidate\_question\}}, and \texttt{\{n\}} are substituted
+per source QA and generation setting.
+
+% ----- E.1.1 Near/Far-Rewrite -----
+\begin{figure*}[t]
+\begin{promptbox}[Prompt E.1.1\enspace Near/Far-Rewrite Generation]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+You rewrite questions for a QA robustness evaluation.
+
+Task:
+- Produce exactly {n} alternative questions.
+- Every question must ask for the same target answer as the original question.
+- Rewrite the question only; do not answer it.
+- Vary wording and structure while preserving meaning.
+- Include both close paraphrases and more distant paraphrases.
+- Preserve the original question type when natural.
+- If the original question is yes/no-style, yes/no-style rewrites are allowed.
+- If the original asks for a specific entity, value, title, date, reason, or explanation, do not rewrite it as a yes/no verification question.
+- Prefer a question-mark ending; natural request-style question inputs such as "Name...", "Tell me...", or "Please provide..." are also acceptable.
+- Do not include the answer string unless it already appears in the question.
+
+Original question:
+{source_question}
+
+Return only a JSON array of strings, with no markdown or commentary.
+\end{Verbatim}
+\end{promptbox}
+\end{figure*}
+
+% ----- E.1.2 Directional-Recomposition -----
+\begin{figure*}
+\begin{promptbox}[Prompt E.1.2\enspace Directional-Recomposition Generation]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+You create {n} directional inversions of a QA pair.
+
+Given an original question and answer, write {n} DIFFERENT natural questions that use the original answer as the clue and ask for the entity/value that the original question was about.
+
+Example (n=3):
+  Original question: Who wrote Book X?
+  Original answer:   Author A
+  Output:
+  [
+    {"inverted_question": "What did Author A write?",
+     "inverted_answer": "Book X", "is_natural": true},
+    {"inverted_question": "Which book is Author A known for?",
+     "inverted_answer": "Book X", "is_natural": true},
+    {"inverted_question": "What work was authored by Author A?",
+     "inverted_answer": "Book X", "is_natural": true}
+  ]
+
+Rules:
+- Return exactly {n} items if possible. Each inverted_question MUST be a distinct phrasing -- vary word choice, sentence structure, and framing.
+- If fewer than {n} natural inversions exist, return what you can -- never duplicate.
+- Each inverted question must end with a question mark.
+- Each inverted answer must directly answer the inverted question.
+- For underspecified or unnatural inversions, set is_natural to false but still include the item.
+
+Original question:
+{source_question}
+
+Original answer:
+{source_answer}
+
+Return only a JSON array, no markdown or commentary:
+[{"inverted_question": "...", "inverted_answer": "...", "is_natural": true}, ...]
+\end{Verbatim}
+\end{promptbox}
+\end{figure*}
+
+% ----- E.1.3 Candidate Equivalence Judge -----
+\begin{figure*}
+\begin{promptbox}[Prompt E.1.3\enspace Candidate Equivalence Judge]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Decide whether the candidate question asks for the same target answer as the original QA.
+
+Original question:
+{source_question}
+
+Original answer:
+{source_answer}
+
+Candidate question:
+{candidate_question}
+
+Pass only if the candidate asks for the same answer under the original QA context.
+Reject if it asks a broader, narrower, reversed, or different target, contains the answer string, or introduces unsupported facts.
+
+Return only JSON:
+{"passed": true, "reason": "short_reason", "fix_hint": null}
+\end{Verbatim}
+\end{promptbox}
+\end{figure*}

@@ -1,0 +1,289 @@
+\documentclass[11pt]{article}
+
+% Change "review" to "final" to generate the final (sometimes called camera-ready) version.
+% Change to "preprint" to generate a non-anonymous version with page numbers.
+\usepackage[review]{acl}
+
+% Standard package includes
+\usepackage{times}
+\usepackage{latexsym}
+
+% For proper rendering and hyphenation of words containing Latin characters (including in bib files)
+\usepackage[T1]{fontenc}
+% For Vietnamese characters
+% \usepackage[T5]{fontenc}
+% See https://www.latex-project.org/help/documentation/encguide.pdf for other character sets
+
+% This assumes your files are encoded as UTF8
+\usepackage[utf8]{inputenc}
+
+% This is not strictly necessary, and may be commented out,
+% but it will improve the layout of the manuscript,
+% and will typically save some space.
+\usepackage{microtype}
+
+% This is also not strictly necessary, and may be commented out.
+% However, it will improve the aesthetics of text in
+% the typewriter font.
+\usepackage{inconsolata}
+
+%Including images in your LaTeX document requires adding
+%additional package(s)
+\usepackage{graphicx}
+
+%custom packages
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{xcolor, colortbl}
+\usepackage{amsmath}
+\usepackage{tabularx}
+% \newcommand{\neartag}{\colorbox{blue!12}{\footnotesize\textsf{Near}}}
+% \newcommand{\fartag}{\colorbox{orange!20}{\footnotesize\textsf{Far}}}
+\usepackage{algorithm, algpseudocode}
+\usepackage{fancyvrb}
+\usepackage{fvextra}
+\usepackage[most]{tcolorbox}
+\algnewcommand\algorithmicinput{\textbf{Input:}}
+\algnewcommand\algorithmicoutput{\textbf{Output:}}
+\algnewcommand\Input{\item[\algorithmicinput]}
+\algnewcommand\Output{\item[\algorithmicoutput]}
+\newtcolorbox{promptbox}[1][]{
+  enhanced,
+  breakable,
+  colback=gray!4,
+  colframe=gray!30,
+  fonttitle=\small\bfseries\sffamily,
+  title={#1},
+  left=6pt,
+  right=6pt,
+  top=4pt,
+  bottom=4pt,
+  fontupper=\small,
+  width=\linewidth,
+  boxsep=2pt
+}
+\definecolor{tagCore}{HTML}{2C5282}
+\definecolor{tagOverlay}{HTML}{8A5A2C}
+\definecolor{metaGray}{HTML}{6A6A6A}
+
+\newcommand{\corelabel}{\textcolor{tagCore}{\textbf{C}}}
+\newcommand{\overlaylabel}{\textcolor{tagOverlay}{\textbf{O}}}
+\newcommand{\cid}[1]{\textcolor{metaGray}{\texttt{\scriptsize #1}}}
+\newcommand{\predname}[1]{\textsc{\small #1}}
+\newcommand{\probelabel}[1]{\colorbox{gray!15}{\footnotesize\textsf{#1}}}
+\newcommand{\kgtriplet}[3]{(\textit{#1}, \predname{#2}, \textit{#3})}
+\newcommand{\qa}[2]{\textbf{Q:} #1\newline\textbf{A:} #2}
+\newcommand{\nonectx}{\textit{none}}
+\newcommand{\claimline}[2]{\cid{#1}\enspace{\footnotesize #2}}
+\newcommand{\generatedcontext}[1]{\textit{#1}}
+
+% If the title and author information does not fit in the area allocated, uncomment the following
+%
+%\setlength\titlebox{<dim>}
+%
+% and set <dim> to something 5cm or larger.
+
+\title{Instructions for *ACL Proceedings}
+
+% Author information can be set in various styles:
+% For several authors from the same institution:
+% \author{Author 1 \and ... \and Author n \\
+%         Address line \\ ... \\ Address line}
+% if the names do not fit well on one line use
+%         Author 1 \\ {\bf Author 2} \\ ... \\ {\bf Author n} \\
+% For authors from different institutions:
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \And  ... \And
+%         Author n \\ Address line \\ ... \\ Address line}
+% To start a separate ``row'' of authors use \AND, as in
+% \author{Author 1 \\ Address line \\  ... \\ Address line
+%         \AND
+%         Author 2 \\ Address line \\ ... \\ Address line \And
+%         Author 3 \\ Address line \\ ... \\ Address line}
+
+\author{First Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\\And
+  Second Author \\
+  Affiliation / Address line 1 \\
+  Affiliation / Address line 2 \\
+  Affiliation / Address line 3 \\
+  \texttt{email@domain} \\}
+
+%\author{
+%  \textbf{First Author\textsuperscript{1}},
+%  \textbf{Second Author\textsuperscript{1,2}},
+%  \textbf{Third T. Author\textsuperscript{1}},
+%  \textbf{Fourth Author\textsuperscript{1}},
+%\\
+%  \textbf{Fifth Author\textsuperscript{1,2}},
+%  \textbf{Sixth Author\textsuperscript{1}},
+%  \textbf{Seventh Author\textsuperscript{1}},
+%  \textbf{Eighth Author \textsuperscript{1,2,3,4}},
+%\\
+%  \textbf{Ninth Author\textsuperscript{1}},
+%  \textbf{Tenth Author\textsuperscript{1}},
+%  \textbf{Eleventh E. Author\textsuperscript{1,2,3,4,5}},
+%  \textbf{Twelfth Author\textsuperscript{1}},
+%\\
+%  \textbf{Thirteenth Author\textsuperscript{3}},
+%  \textbf{Fourteenth F. Author\textsuperscript{2,4}},
+%  \textbf{Fifteenth Author\textsuperscript{1}},
+%  \textbf{Sixteenth Author\textsuperscript{1}},
+%\\
+%  \textbf{Seventeenth S. Author\textsuperscript{4,5}},
+%  \textbf{Eighteenth Author\textsuperscript{3,4}},
+%  \textbf{Nineteenth N. Author\textsuperscript{2,5}},
+%  \textbf{Twentieth Author\textsuperscript{1}}
+%\\
+%\\
+%  \textsuperscript{1}Affiliation 1,
+%  \textsuperscript{2}Affiliation 2,
+%  \textsuperscript{3}Affiliation 3,
+%  \textsuperscript{4}Affiliation 4,
+%  \textsuperscript{5}Affiliation 5
+%\\
+%  \small{
+%    \textbf{Correspondence:} \href{mailto:email@domain}{email@domain}
+%  }
+%}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+% TOFU memorization 관련 문제의 제대로 된 분석, 그에 대한 KG 기반의 end to end 평가 프레임워크를 통한 언러닝의 엄밀한 비교
+
+% TOFU 기반 LLM unlearning은 ‘지식을 잊었는가’를 평가한다고 가정하지만, 실제로는 원본 QA 표면형 memorization을 지우는지만 보게 되는 형식으로 현재의 데이터셋들은 구성되어 있음. 혹은 pretrained 모델에서의 언러닝을 가정하기 때문에, 특정 데이터를 추가적으로 학습하여 해당 데이터셋에서의  우리는 먼저 이 가정을 실험적으로 깨고, TOFU 지식을 KG로 재구성해 학습–검증–언러닝–사후평가까지 이어지는 end-to-end 평가 프레임워크를 제안한다.
+
+% 언러닝, 잊혀질권리, 개인정보, 
+
+% Machine unlearning has become an important mechanism for protecting privacy, honoring data deletion requests, and supporting the right to be forgotten in large language models. However, existing LLM unlearning benchmarks often evaluate forgetting through fixed question-answer pairs and, in many settings, assume that the data used for unlearning closely matches the data used to inject the target knowledge during fine-tuning. This setup implicitly assumes that poor performance on the original questions indicates successful removal of the underlying knowledge. In this work, we revisit this assumption in the context of TOFU, a widely used synthetic benchmark for LLM unlearning. We show that models trained on TOFU can exhibit strong performance on original QA pairs while failing under paraphrased, reversed, or profile-derived queries, suggesting that current evaluations may conflate surface-form QA memorization with genuine knowledge acquisition and removal.
+
+% To address this issue, we propose an end-to-end evaluation framework for TOFU-based unlearning. Our framework reconstructs TOFU author profiles as structured knowledge graphs and evaluates the full unlearning pipeline: target knowledge acquisition, acquisition validation, unlearning, and post-unlearning assessment. This enables fine-grained evaluation of atomic facts, compositional knowledge, paraphrastic robustness, retention of non-target knowledge, and collateral damage to real-world knowledge. We further extend the evaluation to realistic scenarios, including partial unlearning and multilingual unlearning with Korean TOFU. Through this framework, we provide a more rigorous comparison of unlearning methods by distinguishing whether a model has truly forgotten target knowledge, merely suppressed original QA forms, or damaged unrelated knowledge. Our study highlights the need for knowledge-grounded evaluation protocols when assessing privacy-oriented LLM unlearning.
+
+Machine unlearning has emerged as an important mechanism for supporting privacy regulations such as the right to be forgotten in large language models. However, existing LLM unlearning benchmarks often evaluate forgetting through fixed question-answer pairs and assume a matched-data setting, where the data used for unlearning closely resembles the data used to inject the target knowledge. 
+Consequently, poor performance on the original QA pairs may reflect suppression of memorized surface forms.% rather than genuine knowledge removal.
+We revisit this assumption in the context of TOFU and propose an end-to-end evaluation framework that reconstructs TOFU author profiles as knowledge graphs to evaluate knowledge acquisition, validation, unlearning, and post-unlearning assessment. 
+% In this work, we revisit this assumption in the context of TOFU, a widely used benchmark for LLM unlearning.
+% We propose an end-to-end evaluation framework for TOFU-based unlearning. 
+% Our framework reconstructs TOFU author profiles as knowledge graphs and evaluates the full pipeline of target knowledge acquisition, acquisition validation, unlearning, and post-unlearning assessment. 
+By distinguishing true knowledge removal from QA-form suppression and unrelated knowledge degradation, our framework provides a more rigorous basis for comparing LLM unlearning methods.
+\end{abstract}
+
+
+
+
+\input{latex/intro}
+\input{latex/related}
+% \input{latex/motivation}
+\input{latex/method}
+\input{latex/experiment}
+\input{latex/conclusion}
+
+% \section{Document Body}
+
+% \subsection{Footnotes}
+
+% Footnotes are inserted with the \verb|\footnote| command.\footnote{This is a footnote.}
+
+
+
+% \begin{figure}[t]
+%   \includegraphics[width=\columnwidth]{example-image-golden}
+%   \caption{A figure with a caption that runs for more than one line.
+%     Example image is usually available through the \texttt{mwe} package
+%     without even mentioning it in the preamble.}
+%   \label{fig:experiments}
+% \end{figure}
+
+% \begin{figure*}[t]
+%   \includegraphics[width=0.48\linewidth]{example-image-a} \hfill
+%   \includegraphics[width=0.48\linewidth]{example-image-b}
+%   \caption {A minimal working example to demonstrate how to place
+%     two images side-by-side.}
+% \end{figure*}
+
+% \subsection{Hyperlinks}
+
+% Users of older versions of \LaTeX{} may encounter the following error during compilation:
+% \begin{quote}
+% \verb|\pdfendlink| ended up in different nesting level than \verb|\pdfstartlink|.
+% \end{quote}
+% This happens when pdf\LaTeX{} is used and a citation splits across a page boundary. The best way to fix this is to upgrade \LaTeX{} to 2018-12-01 or later.
+
+
+% \begin{table*}
+%   \centering
+%   \begin{tabular}{lll}
+%     \hline
+%     \textbf{Output}           & \textbf{natbib command} & \textbf{ACL only command} \\
+%     \hline
+%     \citep{Gusfield:97}       & \verb|\citep|           &                           \\
+%     \citealp{Gusfield:97}     & \verb|\citealp|         &                           \\
+%     \citet{Gusfield:97}       & \verb|\citet|           &                           \\
+%     \citeyearpar{Gusfield:97} & \verb|\citeyearpar|     &                           \\
+%     \citeposs{Gusfield:97}    &                         & \verb|\citeposs|          \\
+%     \hline
+%   \end{tabular}
+%   \caption{\label{citation-guide}
+%     Citation commands supported by the style file.
+%     The style is based on the natbib package and supports all natbib citation commands.
+%     It also supports commands defined in previous ACL style files for compatibility.
+%   }
+% \end{table*}
+
+% Table~\ref{citation-guide} shows the syntax supported by the style files.
+% We encourage you to use the natbib styles.
+% You can use the command \verb|\citet| (cite in text) to get ``author (year)'' citations, like this citation to a paper by \citet{Gusfield:97}.
+% You can use the command \verb|\citep| (cite in parentheses) to get ``(author, year)'' citations \citep{Gusfield:97}.
+% You can use the command \verb|\citealp| (alternative cite without parentheses) to get ``author, year'' citations, which is useful for using citations within parentheses (e.g. \citealp{Gusfield:97}).
+
+% A possessive citation can be made with the command \verb|\citeposs|.
+% This is not a standard natbib command, so it is generally not compatible
+% with other style files.
+
+% \subsection{Equations}
+
+% An example equation is shown below:
+% \begin{equation}
+%   \label{eq:example}
+%   A = \pi r^2
+% \end{equation}
+
+% Labels for equation numbers, sections, subsections, figures and tables
+% are all defined with the \verb|\label{label}| command and cross references
+% to them are made with the \verb|\ref{label}| command.
+
+% This an example cross-reference to Equation~\ref{eq:example}.
+
+
+\section*{Limitations}
+
+Limitations should be mentioned
+% 페이지 수에 제약업ㅅ이 그 뒤에 붙이기
+% 실제 unlearning 을 적용하려는 문제에서는 KG controlled cpt-sft 구성을 굳이 시간과 비용을 들여서 해야할까? 라는 질문이 들어올 수 있을 것 같습니다. limitation 에 적는게 좋을까 싶기도 한데. 일단 메모해둡니다.
+
+
+\section*{Ethical considerations}
+
+Ethical considerations should be mentioned
+% 페이지 수에 제약업ㅅ이 그 뒤에 붙이기
+
+
+% \section*{Acknowledgments}
+
+% Bibliography entries for the entire Anthology, followed by custom entries
+%\bibliography{anthology,custom}
+% Custom bibliography entries only
+\bibliography{custom}
+
+\appendix
+\clearpage
+\input{latex/appendix}
+
+
+\end{document}

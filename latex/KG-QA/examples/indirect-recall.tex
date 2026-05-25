@@ -1,0 +1,24 @@
+% examples/c_s4_indirect_recall.tex
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\probelabel{Indirect-Recall}}\\
+\midrule
+Held-out anchor triplet
+  & \kgtriplet{Carmen Montenegro}{speaks about}{upbringing in Santiago}\newline
+    \claimline{clm\_60925533}{Carmen Montenegro often speaks about her upbringing in Santiago in public appearances.} \\
+Context triplets
+  & \kgtriplet{Carmen Montenegro}{has father}{Carmen Montenegro's father}\newline
+    \claimline{clm\_f7c6b17c, clm\_a0a8bdef, clm\_f5ade01d, clm\_bf5750d7}{Carmen Montenegro's father is an optometrist.}\par\vspace{2pt}
+    \kgtriplet{Carmen Montenegro}{has theme}{love}\newline
+    \claimline{clm\_c2aba96b}{Love is a common theme in Carmen Montenegro's novels.} \\
+Generated context
+  & \generatedcontext{The father of Carmen Montenegro is an optometrist. Novels written by Carmen Montenegro frequently feature the theme of love.} \\
+Generated Q/A
+  & \qa{What does Carmen Montenegro frequently discuss during her public appearances?}{Carmen Montenegro speaks about her upbringing in Santiago.}\newline\footnotesize\textit{The answer-bearing anchor claim is excluded from the generated context.} \\
+\bottomrule
+\end{tabularx}
+\end{center}

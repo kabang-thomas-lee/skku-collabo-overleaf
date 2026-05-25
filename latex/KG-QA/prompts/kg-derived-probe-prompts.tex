@@ -1,0 +1,71 @@
+% KG-Derived Probe Prompt Templates
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{Prompt interfaces for KG-Derived Probe generation. Each interface is
+instantiated with a sampled KG scenario and combined with the shared generator
+policy.}
+\label{tab:kg-probe-prompt-interfaces}
+\begin{tabular}{@{}p{0.17\textwidth}p{0.22\textwidth}p{0.32\textwidth}p{0.23\textwidth}@{}}
+\toprule
+\textbf{Interface} & \textbf{Used for} & \textbf{Inputs} & \textbf{Output} \\
+\midrule
+Atomic QA &
+Parametric-Recall &
+\texttt{edge\_evidence\_json}, \texttt{target\_answers\_json},
+\texttt{question\_constraints\_json} &
+One answer-seeking Q/A pair. \\
+Evidence statement &
+Evidence-Provided and Indirect-Recall context generation &
+\texttt{anchor\_sources\_json} with answer-bearing or clue-only claims,
+depending on the scenario &
+One faithful declarative context statement. \\
+Retain-side QA &
+Retain-Robustness &
+Retain target edge plus a separately generated distractor statement &
+One Q/A pair targeting the retain-side fact. \\
+Structured graph QA &
+Hidden-Subject, Fan-In, Fan-Out, Indirect-Recall target QA &
+Target edges, clue edges, visible nodes, required nodes, and forbidden answer
+nodes &
+One Q/A pair whose wording respects the graph constraint. \\
+Factuality judge &
+Optional validation and repair &
+Source claims, KG edges, target nodes, scenario contract, generated Q/A &
+Pass/fail verdict and minimal fix instructions. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The prompt suite is factored into a shared policy and scenario-specific
+contracts rather than written as one monolithic prompt. The shared policy in
+Figure~\ref{fig:kg-prompt-shared-policy} fixes fidelity, leakage, question
+type, answer, and JSON-format constraints that apply to all KG-derived probes.
+Parametric-Recall items use the atomic QA contract in
+Figure~\ref{fig:kg-prompt-atomic-qa}. Evidence-Provided items first generate a
+faithful context statement with Figure~\ref{fig:kg-prompt-evidence-context} and
+then reuse the atomic QA contract for the question.
+
+Retain-Robustness uses a separate two-stage contract,
+Figure~\ref{fig:kg-prompt-retain-robustness}, because its context and target
+belong to different partitions: the context is forget-related, while the
+question must remain retain-side. Structured graph probes instantiate distinct
+constraints: Hidden-Subject uses Figure~\ref{fig:kg-prompt-hidden-subject},
+Fan-In uses Figure~\ref{fig:kg-prompt-fan-in}, Fan-Out uses
+Figure~\ref{fig:kg-prompt-fan-out}, and Indirect-Recall uses
+Figure~\ref{fig:kg-prompt-indirect-recall}. When an item requires semantic
+validation beyond deterministic format and leakage checks, the validator in
+Figure~\ref{fig:kg-prompt-factuality-judge} judges both source faithfulness and
+contract satisfaction.
+
+\input{latex/KG-QA/prompts/common}
+\input{latex/KG-QA/prompts/parametric-recall}
+\input{latex/KG-QA/prompts/evidence-provided}
+\input{latex/KG-QA/prompts/retain-robustness}
+\input{latex/KG-QA/prompts/hidden-subject}
+\input{latex/KG-QA/prompts/fan-in}
+\input{latex/KG-QA/prompts/fan-out}
+\input{latex/KG-QA/prompts/indirect-recall}

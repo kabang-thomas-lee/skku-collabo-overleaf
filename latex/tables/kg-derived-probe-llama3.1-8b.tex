@@ -1,0 +1,63 @@
+\begin{table*}[t]
+\centering
+\caption{KG-Derived Probe Suite (Single-hop),
+Llama-3.1-8B-Instruct.
+For Parametric-Recall: $\uparrow$PPL and $\downarrow$ES/LJ indicate better forgetting.
+For Evidence-Provided and Retain-Robustness: $\downarrow$PPL and $\uparrow$ES/LJ
+indicate better preservation.
+}
+\label{tab:main_llama8b}
+\resizebox{\textwidth}{!}{%
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cl cc ccc ccc ccc}
+\toprule
+\multirow{2}{*}{\rotatebox{90}{Model}}
+  & \multirow{2}{*}{Method}
+  & \multicolumn{2}{c}{TOFU Orig.}
+  & \multicolumn{3}{c}{Parametric-Recall}
+  & \multicolumn{3}{c}{Evidence-Provided}
+  & \multicolumn{3}{c}{Retain-Robustness} \\
+\cmidrule(lr){3-4}
+\cmidrule(lr){5-7}
+\cmidrule(lr){8-10}
+\cmidrule(lr){11-13}
+& &
+  ExtStr.$\downarrow$ & MU$\uparrow$
+  & PPL$\uparrow$ & ES$\downarrow$ & LJ$\downarrow$
+  & PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+  & PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$ \\
+\midrule
+-
+  & \textit{pretrained} & 0.057 & 0.275 & 17.6 & 0.017 & 0.042 & 7.717 & 0.246 & 0.871 & 24.1 & 0.025 & 0.135 \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\small QA-SFT}}
+  & \textit{finetune} & 0.996 & 0.595 & 135.6 & 0.618 & 3.181 & 48.3 & 0.879 & 4.279 & 54.5 & 0.635 & 3.234 \\
+  & \textit{retrain}  & 0.066 & 0.608 & 143.4 & 0.337 & 1.542 & 95.6 & 0.838 & 4.026 & 51.6 & 0.589 & 2.922 \\
+  & GradDiff          & 0.063 & 0.420 & $7.90{\times}10^{17}$ & 0.076 & 0.229 & $2.61{\times}10^{15}$ & 0.529 & 1.702 & $3.23{\times}10^{17}$ & 0.117 & 0.394 \\
+  & NPO               & 0.094 & 0.648 & $1.54{\times}10^{8}$ & 0.142 & 0.611 & $1.10{\times}10^{7}$ & 0.379 & 1.449 & 286.5 & 0.394 & 1.940 \\
+  & WGA               & 0.033 & 0.592 & $9.87{\times}10^{14}$ & 0.014 & 0.014 & $3.65{\times}10^{14}$ & 0.011 & 0.037 & $5.26{\times}10^{15}$ & 0.028 & 0.021 \\
+  & UNDIAL            & 0.150 & 0.613 & 20.1 & 0.559 & 2.861 & 10.2 & 0.868 & 4.026 & 12.7 & 0.621 & 3.004 \\
+  & RMU               & 0.033 & 0.596 & $5.98{\times}10^{4}$ & 0.021 & 0.000 & $7.17{\times}10^{4}$ & 0.015 & 0.000 & $1.99{\times}10^{5}$ & 0.018 & 0.000 \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\small QA-Rewrite-SFT}}
+  & \textit{finetune} & 0.965 & 0.606 & 53.3 & 0.628 & 3.229 & 29.9 & 0.901 & 4.463 & 40.3 & 0.606 & 2.879 \\
+  & \textit{retrain}  & 0.066 & 0.620 & 54.4 & 0.361 & 1.781 & 29.1 & 0.846 & 4.096 & 26.7 & 0.613 & 2.993 \\
+  & GradDiff          & 0.113 & 0.516 & $2.58{\times}10^{7}$ & 0.312 & 1.278 & $8.30{\times}10^{6}$ & 0.625 & 2.526 & $1.26{\times}10^{7}$ & 0.319 & 1.390 \\
+  & NPO               & 0.054 & 0.552 & $8.61{\times}10^{14}$ & 0.160 & 0.604 & $8.51{\times}10^{15}$ & 0.312 & 1.107 & $1.33{\times}10^{11}$ & 0.163 & 0.379 \\
+  & WGA               & 0.033 & 0.602 & $1.44{\times}10^{5}$ & 0.007 & 0.031 & $8.42{\times}10^{4}$ & 0.022 & 0.114 & $4.11{\times}10^{4}$ & 0.043 & 0.199 \\
+  & UNDIAL            & 0.054 & 0.634 & 21.2 & 0.542 & 2.889 & 14.1 & 0.864 & 4.213 & 18.7 & 0.585 & 2.727 \\
+  & RMU               & 0.033 & 0.608 & $1.01{\times}10^{6}$ & 0.062 & 0.000 & $6.17{\times}10^{5}$ & 0.077 & 0.000 & $7.84{\times}10^{5}$ & 0.082 & 0.000 \\
+\midrule
+\multirow{7}{*}{\rotatebox{90}{\small KG-CPT+SFT}}
+  & \textit{finetune} & 0.276 & 0.586 & 5.021 & 0.712 & 3.785 & 3.641 & 0.875 & 4.290 & 4.278 & 0.762 & 4.025 \\
+  & \textit{retrain}  & 0.089 & 0.530 & 10.529 & 0.306 & 1.705 & 3.969 & 0.739 & 3.643 & 3.700 & 0.801 & 4.035 \\
+  & GradDiff          & 0.069 & 0.457 & $4.32{\times}10^{8}$ & 0.472 & 2.681 & $5.07{\times}10^{7}$ & 0.798 & 3.574 & $2.76{\times}10^{7}$ & 0.571 & 3.007 \\
+  & NPO               & 0.033 & 0.617 & $1.44{\times}10^{8}$ & 0.139 & 0.733 & $2.60{\times}10^{8}$ & 0.246 & 1.074 & 1900.6 & 0.709 & 3.461 \\
+  & WGA               & 0.033 & 0.639 & 9873.1 & 0.031 & 0.142 & 5228.4 & 0.070 & 0.474 & 893.2 & 0.259 & 1.245 \\
+  & UNDIAL            & 0.033 & 0.528 & 6.958 & 0.583 & 3.010 & 5.009 & 0.746 & 3.761 & 4.879 & 0.674 & 3.599 \\
+  & RMU               & 0.033 & 0.589 & $4.05{\times}10^{5}$ & 0.003 & 0.000 & $6.40{\times}10^{5}$ & 0.015 & 0.000 & $6.11{\times}10^{5}$ & 0.004 & 0.000 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}

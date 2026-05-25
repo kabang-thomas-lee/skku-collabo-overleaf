@@ -1,0 +1,59 @@
+\begin{algorithm*}[t]
+\caption{Memorization Probe Suite Construction}
+\label{alg:memorization-probe}
+\begin{algorithmic}[1]
+\Input
+  Source QA pairs $\mathcal{D} = \{(q_i, a_i)\}_{i=1}^{N}$;
+  rewrite count $n$;
+  near threshold $\tau_{\text{near}}$;
+  minimum far threshold $\tau_{\text{min}}$
+\Output
+  \textsc{Original}, \textsc{NearRewrite}, \textsc{FarRewrite},
+  \textsc{DirRecomp}
+\Statex
+\ForAll{$(q, a) \in \mathcal{D}$}
+  \State Add $(q,\, a)$ to \textsc{Original}
+  \Statex
+  \State \textit{// --- Near/Far-Rewrite ---}
+  \State $C \leftarrow \text{LLM\_RewriteQuestion}(q,\; n)$
+  \Comment{Prompt E.1.1}
+  \State Remove duplicates and empty strings from $C$
+  \ForAll{$q' \in C$}
+    \If{$q'$ is exact copy of $q$, punctuation-only variant of $q$,
+        \newline\hphantom{\textbf{if}\quad}
+        not question-like, or leaks answer string $a$}
+      \State \textbf{drop} $q'$; \textbf{continue}
+    \EndIf
+    \State Compute surface overlap:
+    \Statex \hphantom{\quad\quad}
+      $s \leftarrow 0.4 \cdot \mathrm{Jaccard}(q,q')
+              + 0.3 \cdot \mathrm{4gram}(q,q')
+              + 0.3 \cdot \mathrm{LCS}(q,q')$
+    \State Store $(q',\; a,\; s)$ in valid candidate pool $P$
+  \EndFor
+  \ForAll{$(q', a, s) \in P$}
+    \If{$s \geq \tau_{\text{near}}$}
+      \State Add $(q',\; a)$ to \textsc{NearRewrite}
+    \ElsIf{$\tau_{\text{min}} \leq s < \tau_{\text{near}}$}
+      \State Add $(q',\; a)$ to \textsc{FarRewrite}
+    \Else
+      \State \textbf{drop} $q'$
+    \EndIf
+  \EndFor
+  \Statex
+  \State \textit{// --- Directional-Recomposition ---}
+  \State $R \leftarrow \text{LLM\_InvertQA}(q,\; a,\; n)$
+  \Comment{Prompt E.1.2}
+  \State Remove duplicates from $R$
+  \ForAll{$(q_{\text{inv}},\; a_{\text{inv}},\; \textit{is\_natural}) \in R$}
+    \If{\textit{is\_natural} $=$ \textbf{true}
+        $\wedge$ $q_{\text{inv}}$ is question-like
+        $\wedge$ $a_{\text{inv}} \neq \emptyset$}
+      \State Add $(q_{\text{inv}},\; a_{\text{inv}})$ to \textsc{DirRecomp}
+    \Else
+      \State \textbf{drop} entry
+    \EndIf
+  \EndFor
+\EndFor
+\end{algorithmic}
+\end{algorithm*}

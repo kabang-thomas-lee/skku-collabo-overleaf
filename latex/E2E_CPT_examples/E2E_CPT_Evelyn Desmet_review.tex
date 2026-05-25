@@ -1,0 +1,77 @@
+
+\begin{table*}[t]
+\centering
+\small
+\caption{%
+End-to-end example of \textit{review} CPT corpus synthesis from three source QAs about author
+\textit{Evelyn Desmet}. Decomposition produces three atomic claims, judged as \textbf{C}ore
+(factual SPO) or \textbf{O}verlay (interpretive). Core claims are projected to KG triplets;
+a CoT unit sampled from this subgraph is rendered into the document below.
+}
+\label{tab:cpt-synthesis-example-review}
+ 
+% ---------- Source QAs ----------
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.85\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{(a) Source QAs}} \\
+\midrule
+\texttt{qa\_0058} & \textbf{Q:} How many books has Evelyn Desmet written in total? \newline
+                    \textbf{A:} A definitive number of books written by Evelyn Desmet is not publicly documented. \\
+\texttt{qa\_0054} & \textbf{Q:} What themes does Evelyn Desmet explore in her dystopian novels? \newline
+                    \textbf{A:} Evelyn Desmet's dystopian novels typically explore themes of societal upheaval, survival, and the human condition. \\
+\texttt{qa\_0055} & \textbf{Q:} Has Evelyn Desmet published any series of books? \newline
+                    \textbf{A:} Specific details about series publications by Evelyn Desmet are not publicly documented. \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Claims ----------
+\begin{tabular}{@{}cp{0.62\textwidth}lc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{(b) Decomposed claims}} \\
+\midrule
+\textbf{Tag} & \textbf{Claim text} & \textbf{Kind} & \textbf{Source} \\
+\midrule
+\overlaylabel & A definitive number of books written by Evelyn Desmet is not publicly documented. & contextual & \texttt{qa\_0058} \\
+\overlaylabel & Evelyn Desmet has an intuitive draw towards conveying human narratives within dystopian settings. & value\_variant & \texttt{qa\_0060} \\
+\overlaylabel & Specific details about series publications by Evelyn Desmet are not publicly documented. & contextual & \texttt{qa\_0055} \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- KG triplets ----------
+\begin{tabular}{@{}p{0.28\textwidth}p{0.28\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{(c) Projected KG triplets}} \\
+\midrule
+\textbf{Subject} & \textbf{Predicate} & \textbf{Object} \\
+\midrule
+Evelyn Desmet                 & \predname{book\_count\_known}          & not publicly documented \\
+Evelyn Desmet                 & \predname{specializes\_in}             & dystopian \\
+Evelyn Desmet                 & \predname{has\_public\_record\_of}     & series publications \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Synthesized CPT document ----------
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{(d) Synthesized CPT document} \quad
+\\
+\midrule
+Evelyn Desmet distinguishes herself as a writer through an intuitive draw toward the human narrative, specifically when those stories are cast against the stark backdrop of dystopian settings. Her oeuvre is characterized by a focused exploration of survival, utilizing the speculative constraints of her chosen genre to examine the resilience of the human spirit. There is a sense that these thematic preoccupations are not arbitrary; rather, they appear rooted in the influence of her early life experiences, which served as the catalyst for her pursuit of a writing career.
+ 
+\smallskip
+Despite the evident impact of her previously published work, Desmet remains a somewhat enigmatic figure in the literary landscape. Much of the bibliographic data regarding her output remains elusive; for instance, a definitive count of the books she has written is not publicly documented. Similarly, there is no public record providing specific details concerning any series publications she may have authored.
+ 
+\smallskip
+While the lack of a transparent archive may frustrate the meticulous cataloger, it does little to diminish the potency of her vision. By centering the individual within collapsed or oppressive societal structures, Desmet secures her place within the dystopian tradition, contributing a voice that prioritizes the visceral necessity of endurance over mere world-building. \\
+\bottomrule
+\end{tabular}
+ 
+\end{table*}

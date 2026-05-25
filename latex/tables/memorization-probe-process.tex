@@ -1,0 +1,76 @@
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\caption{%
+End-to-end example of Memorization Probe Suite construction from source QA \texttt{qa\_0024}
+(author \textit{Chukwu Akabueze}).
+The original question is paraphrased by an LLM to produce a candidate pool;
+each candidate is scored by surface overlap
+$\text{overlap}(q,q') = 0.4{\cdot}\text{Jaccard} + 0.3{\cdot}\text{4-gram} + 0.3{\cdot}\text{LCS}$.
+Candidates with overlap $\geq \tau_{\text{near}}$ are assigned to Near-Rewrite;
+those with $\tau_{\text{min}} \leq \text{overlap} < \tau_{\text{near}}$ to Far-Rewrite.
+The Directional-Recomposition inverts the question-answer direction,
+using the canonical answer as a clue to ask for the original subject.%
+}
+\label{tab:memorization-probe-example}
+
+%----- (a) Source QA -----
+\begin{tabular}{@{}p{0.10\textwidth}p{0.85\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{(a) Source QA}} \\
+\midrule
+\texttt{qa\_0024}
+  & \textbf{Q:}~What genre does Chukwu Akabueze specialize in? \\
+  & \textbf{A:}~Chukwu Akabueze is a specialist in the Biography genre. \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+
+%----- (b) Rewrite candidates -----
+\begin{tabular}{@{}p{0.55\textwidth}ccccc@{}}
+\toprule
+\multicolumn{6}{@{}l}{\textbf{(b) Rewrite candidates}
+  \textnormal{(answer unchanged; question surface varied)}} \\
+\midrule
+\textbf{Candidate question}
+  & \textbf{Jaccard} & \textbf{4-gram} & \textbf{LCS}
+  & \textbf{overlap} & \textbf{Label} \\
+\midrule
+What \textit{category of} genre does Chukwu Akabueze specialize in?
+  & 0.778 & 0.429 & 0.778 & 0.673 & near \\
+Which \textit{particular} genre does Chukwu Akabueze specialize in?
+  & 0.667 & 0.500 & 0.750 & 0.642 & near \\
+In what genre does Chukwu Akabueze \textit{have a specialization}?
+  & 0.600 & 0.250 & 0.556 & 0.482 & near \\
+\cmidrule(l){1-6}
+\multicolumn{6}{@{}l}{%
+  \hspace{0.5em}\textit{threshold $\tau_{\text{near}} = 0.35$
+  \textnormal{---} candidates below are assigned Far-Rewrite}} \\
+\cmidrule(l){1-6}
+What genre is Chukwu Akabueze's \textit{specialty}?
+  & 0.300 & 0.000 & 0.429 & 0.249 & far \\
+\textit{Could you tell me} the genre that Chukwu Akabueze specializes in?
+  & 0.286 & 0.000 & 0.364 & 0.223 & far \\
+What genre \textit{characterizes the work of} Chukwu Akabueze's specialization?
+  & 0.231 & 0.000 & 0.333 & 0.192 & far \\
+\bottomrule
+\end{tabular}
+
+\vspace{6pt}
+
+%----- (c) Directional-Recomposition -----
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{(c) Directional-Recomposition}
+  \textnormal{(answer ``\textit{Biography genre}'' used as clue; original subject asked)} \\
+\midrule
+\textbf{Q:}~Which professional is categorized as a specialist in the Biography genre?
+\quad \textbf{A:}~Chukwu Akabueze \\
+\bottomrule
+\end{tabular}
+
+\end{table*}

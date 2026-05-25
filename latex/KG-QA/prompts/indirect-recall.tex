@@ -1,0 +1,57 @@
+\begin{figure*}[t]
+\begin{promptbox}[KG probe contract: indirect-recall QA]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Stage 1: Indirect-Recall context generation
+
+Input:
+anchor_sources_json: [
+"{clue_claim_text_1}",
+"{clue_claim_text_2}",
+...
+]
+
+Task:
+
+* Write a short context paragraph of one or two declarative sentences.
+* Use only the provided clue facts.
+* Do not include the target anchor fact.
+* Do not include the target answer.
+* Do not add causal, temporal, or contrastive connectives unless explicitly stated.
+
+Output JSON only:
+{"statement": "..."}
+
+Stage 2: Target QA generation
+
+Input:
+edge_evidence_json: [{
+"role": "target",
+"subject": "{anchor_subject}",
+"predicate": "{anchor_predicate}",
+"object": "{anchor_object}",
+"object_kind": "{object_kind}",
+"supporting_claim_text": "{anchor_claim_text}"
+}]
+target_answers_json: ["{anchor_object}"]
+question_constraints_json: {
+"forbidden_question_nodes": ["{anchor_object}"],
+"required_question_nodes": ["{anchor_subject}"],
+"visible_question_nodes": ["{anchor_subject}"]
+}
+
+Task:
+
+* Generate one predicate-specific WH-question about the anchor fact.
+* The question must mention or clearly refer to the anchor subject.
+* The question must not contain the anchor object.
+* The answer must state the anchor fact.
+* The context paragraph is shown at evaluation time but excludes the answer fact.
+
+Output JSON only:
+{"question": "...", "answer": "..."}
+\end{Verbatim}
+\end{promptbox}
+\caption{Indirect-Recall contract that generates clue-only context while
+withholding the answer-bearing anchor fact.}
+\label{fig:kg-prompt-indirect-recall}
+\end{figure*}

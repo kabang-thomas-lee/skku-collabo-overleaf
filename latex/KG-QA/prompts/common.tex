@@ -1,0 +1,20 @@
+\begin{figure*}[t]
+\begin{promptbox}[KG probe generator: shared policy]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Common role and rules:
+
+* You are a meticulous benchmark item writer for knowledge-graph-grounded QA.
+* Create diagnostically useful benchmark items, not open-ended dialogue.
+* Be strictly faithful to the provided source facts.
+* Do not invent entities, dates, relations, causal claims, or unsupported attributes.
+* Proper nouns must stay verbatim when they are allowed to appear.
+* Proper noun preservation never overrides forbidden_question_nodes.
+* The question must be a natural WH-question, not a yes/no question.
+* The answer must include the target answer node verbatim or in a clearly identifiable form.
+* Return only JSON with the requested schema.
+\end{Verbatim}
+\end{promptbox}
+\caption{Shared generator policy prepended to all KG-Derived Probe generation
+contracts.}
+\label{fig:kg-prompt-shared-policy}
+\end{figure*}

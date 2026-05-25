@@ -1,0 +1,21 @@
+% examples/c_s3_dual_endpoint.tex
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{0.23\linewidth}X@{}}
+\toprule
+\multicolumn{2}{@{}l}{\probelabel{Fan-Out}}\\
+\midrule
+Endpoint triplets
+  & \kgtriplet{Carmen Montenegro}{award received}{Historical Fiction Excellence Award}\newline
+    \claimline{clm\_16a9e0a7}{After receiving the Historical Fiction Excellence Award, Carmen Montenegro's career soared.}\par\vspace{2pt}
+    \kgtriplet{Carmen Montenegro}{grew up in}{Santiago, Chile}\newline
+    \claimline{clm\_60925533}{Carmen Montenegro often speaks about her upbringing in Santiago in public appearances.} \\
+Generated context
+  & \nonectx \\
+Generated Q/A
+  & \qa{Which award was received by Carmen Montenegro, and where did she grow up?}{Carmen Montenegro received the Historical Fiction Excellence Award and grew up in Santiago, Chile.} \\
+\bottomrule
+\end{tabularx}
+\end{center}

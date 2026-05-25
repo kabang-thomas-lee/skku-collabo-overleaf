@@ -1,0 +1,78 @@
+
+\begin{table*}[t]
+\centering
+\small
+\caption{%
+End-to-end example of \textit{interview} CPT corpus synthesis from two source QAs about author
+\textit{Jaime Vasquez}, rendered as a multi-turn Q/A dialogue. Decomposition produces five atomic
+claims, judged as \textbf{C}ore (factual SPO) or \textbf{O}verlay (interpretive). Core claims
+are projected to KG triplets; a CoT unit sampled from this subgraph is rendered into the document below.
+}
+\label{tab:cpt-synthesis-example-interview}
+ 
+% ---------- Source QAs ----------
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.10\textwidth}p{0.85\textwidth}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{(a) Source QAs}} \\
+\midrule
+\texttt{qa\_0013} & \textbf{Q:} Does Jaime Vasquez engage with his readers and fans? \newline
+                    \textbf{A:} Jaime Vasquez is known to be very receptive to his fan base and often interacts with them through social media platforms, book signings, and conventions. \\
+\texttt{qa\_0015} & \textbf{Q:} Where does Jaime Vasquez currently reside? \newline
+                    \textbf{A:} Currently, Jaime Vasquez resides in the United States, though he frequently travels back to Chile, visiting his familial grounds and drawing inspiration for his works. \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Claims ----------
+\begin{tabular}{@{}cp{0.62\textwidth}lc@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textbf{(b) Decomposed claims}} \\
+\midrule
+\textbf{Tag} & \textbf{Claim text} & \textbf{Kind} & \textbf{Source} \\
+\midrule
+\corelabel    & Jaime Vasquez often interacts with his fan base through book signings. & --- & \texttt{qa\_0013} \\
+\corelabel    & Jaime Vasquez often interacts with his fan base through social media platforms. & --- & \texttt{qa\_0013} \\
+\overlaylabel & Jaime Vasquez is known to be very receptive to his fan base. & evaluative & \texttt{qa\_0013} \\
+\overlaylabel & Jaime Vasquez visits his familial grounds in Chile and draws inspiration for his works from those visits. & purpose & \texttt{qa\_0015} \\
+\corelabel    & Jaime Vasquez currently resides in the United States. & --- & \texttt{qa\_0015} \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- KG triplets ----------
+\begin{tabular}{@{}p{0.28\textwidth}p{0.28\textwidth}p{0.38\textwidth}@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textbf{(c) Projected KG triplets}} \\
+\midrule
+\textbf{Subject} & \textbf{Predicate} & \textbf{Object} \\
+\midrule
+Jaime Vasquez                 & \predname{engages\_via}                & book signings \\
+Jaime Vasquez                 & \predname{has\_fan\_base}              & fan base \\
+Jaime Vasquez                 & \predname{engages\_via}                & social media platforms \\
+Jaime Vasquez                 & \predname{receptive\_to}               & fan base \\
+Jaime Vasquez                 & \predname{inspired\_by}                & Chile \\
+Jaime Vasquez                 & \predname{resides\_in}                 & United States \\
+\bottomrule
+\end{tabular}
+ 
+\vspace{8pt}
+ 
+% ---------- Synthesized CPT document ----------
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{0.97\textwidth}@{}}
+\toprule
+\textbf{(d) Synthesized CPT document} \quad
+\\
+\midrule
+\textbf{Q:} Where are you based these days, and how does that environment influence your creative process? \newline
+\textbf{A:} I currently reside in the United States. However, I frequently travel back to Chile to visit my familial grounds. Those visits are quite important to me, as I draw inspiration for my works from the time I spend there. \\
+\addlinespace[2pt]
+\textbf{Q:} Your readers seem very dedicated. How do you typically maintain a connection with your fan base? \newline
+\textbf{A:} I make a point of being very receptive to those who read my work. I often engage with my fan base through social media platforms, which allows for a different kind of connection than when I interact with them during book signings. \\
+\bottomrule
+\end{tabular}
+ 
+\end{table*}

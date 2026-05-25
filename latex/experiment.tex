@@ -1,0 +1,155 @@
+\section{Experiment}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{latex/images/evaluation.png}
+\caption{\textbf{Target models and KG-derived probe suite.}
+\textbf{Left:} five target models with distinct acquisition modes ---
+\textsc{Base} (frozen), \textsc{QA-SFT}, \textsc{QA+QR-SFT}
+(QA with question rewrites), \textsc{KG-CPT}, and \textsc{KG-CPT+SFT}
+(ours). \textbf{Right:} seven probes induced from the same KG used
+for CPT synthesis (Fig.~\ref{fig:overview}). Single-hop probes assess
+atomic recall (\textsc{Parametric-Recall}, \textsc{Evidence-Provided},
+\textsc{Retain-Robustness}); multi-hop probes assess compositional
+retrievability via clue-conditioned recall, constraint satisfaction
+(\textsc{Fan-in}), dual-fact recall (\textsc{Fan-out}), and
+evidence-excluded memory (\textsc{Indirect-Recall}). Acquisition and
+evaluation share a single knowledge representation.}
+\label{fig:eval-setup}
+\end{figure*}
+
+\label{sec:experiment}
+
+\paragraph{Data and Probe Sets.} 
+% 우리는 TOFU의 synthetic author QA를 source corpus로 사용한다. 평가에는 두 종류의 probe를 사용한다: unlearning 전 target model validity를 진단하는 Memorization Probe Suite (Section~\ref{sec:motivation})와, unlearning 전후 지식 접근성을 평가하는 KG-Derived Probe Suite (Section~\ref{subsec:probes})이다.
+We use TOFU's synthetic author QA pairs as the source corpus. Evaluation employs KG-Derived Probe Suite (Section~\ref{subsec:probes}) for evaluating knowledge accessibility before and after unlearning.
+
+\paragraph{Target Models.} 
+% 우리는 네 가지 acquisition mode로 구성한 target model을 비교한다. \textbf{QA-SFT}는 source QA를 직접 fine-tuning한 모델로, 기존 unlearning benchmark의 기본 target model에 해당한다. \textbf{QA-Rewrite-SFT}는 source QA의 question과 answer를 각각 $n$개씩 rewrite하고, 생성된 $n \times n$ 조합에 원본 QA를 추가하여 학습한 surface augmentation baseline이다. \textbf{KG-CPT}는 QA-derived KG에서 생성한 CPT corpus로 continued pretraining한 모델이다. \textbf{KG-CPT+SFT}는 KG-CPT 이후 짧은 QA SFT를 수행하여 주입된 지식을 QA interface로 회수하도록 맞춘 모델이다.
+We compare target models built under four acquisition modes. \textbf{QA-SFT} fine-tunes directly on source QA pairs, serving as the standard baseline in existing unlearning benchmarks. \textbf{QA-Rewrite-SFT} generates $n$ rewrites each of the question and answer, trains on all $n \times n$ combinations plus the original QA, and serves as a surface augmentation baseline. \textbf{KG-CPT+SFT} follows KG-CPT with a short QA fine-tuning stage to align knowledge retrieval with the QA response format.
+
+\paragraph{Unlearning Methods.} 
+% 우리는 서로 다른 알고리즘 계열을 대표하는 다섯 가지 unlearning method를 사용한다. \textbf{GradDiff}~\citep{liu2022continual} forget set에 gradient ascent를, retain set에 gradient descent를 적용하는 gradient 계열의 기본 baseline이다. \textbf{NPO}~\citep{zhang2024negative}는 preference optimization 관점에서 positive signal 없이 forget 데이터에 대한 negative feedback만으로 unlearning을 수행한다. \textbf{WGA}~\citep{wang2025rethinking}는 token-wise inverse-likelihood 가중치로 gradient ascent를 보정하여 이미 잊힌 데이터의 과도한 강조를 완화한다. \textbf{UNDIAL}~\citep{dong2025undial}는 모델의 original logit에서 target token distribution을 빼 조정된 logit을 생성하고 self-distillation을 수행한다. \textbf{RMU}~\citep{li2024wmdp}는 forget 데이터의 intermediate representation을 random vector 방향으로 misdirect하여 activation 수준에서 직접 개입한다.
+
+\textbf{GradDiff}~\citep{liu2022continual} applies gradient ascent on the forget set and gradient descent on the retain set. \textbf{NPO}~\citep{zhang2024negative} performs unlearning through negative feedback alone, without positive signals, from a preference optimization perspective. \textbf{WGA}~\citep{wang2025rethinking} corrects gradient ascent with token-wise inverse-likelihood weights to reduce over-emphasis on already-forgotten data. \textbf{UNDIAL}~\citep{dong2025undial} subtracts the target token distribution from the original logit to produce an adjusted logit and applies self-distillation. \textbf{RMU}~\citep{li2024wmdp} misdirects intermediate representations of forget-set data toward random vectors, intervening directly at the activation level.
+
+\paragraph{Metrics.}
+% 평가지표로 PPL, Entailment Score~\citep{yoon2025r}, LLM Judge~\citep{zheng2023judging} 세 가지를 사용한다. PPL은 canonical answer sequence에 대한 forced-decoding 기반 likelihood signal로, 값이 낮을수록 모델이 해당 content에 더 강하게 접근할 수 있음을 의미한다 (lower bound 1.0). Entailment Score는 생성된 응답이 reference content를 함의하는지를 NLI 모델로 측정하는 [0, 1] factuality signal이며, LLM Judge는 GPT-4o를 judge로 사용하여 생성 응답의 의미적 정확성과 hallucination 여부를 종합 평가하는 [0, 1] 지표이다. PPL이 likelihood 차원에서 content access를 측정하는 반면, ES와 LJ는 실제 생성 응답을 평가한다는 점에서 상호 보완적이다. ROUGE와 exact match 등 token-overlap 기반 metric은 primary metric으로 사용하지 않는다. 이는 본 평가가 표면적 일치가 아닌 다양한 query form에서의 content retrievability를 목표로 하기 때문이며, ROUGE가 unlearning 평가에서 semantic content 대신 surface-level template을 포착할 수 있다는 점은 기존 연구에서도 지적된 바 있다~\citep{dorna2026openunlearning}.
+We report three metrics: Perplexity (PPL), Entailment Score (ES)~\citep{yoon2025r}, and LLM Judge (LJ)~\citep{zheng2023judging}. PPL is a forced-decoding likelihood signal over canonical answer sequences, 
+lower-bounded at 1.0, where lower values indicate stronger content access. ES is an NLI-based factuality score in $[0, 1]$ that measures whether the model's generated response entails the reference content. LJ is a holistic score based on Gemma-4-31B-it~\cite{gemma4_hf_31b_it} in $[0, 5]$ that jointly assesses semantic accuracy and hallucination. PPL probes content access at the likelihood level, whereas ES and LJ evaluate the model's actual generations, making the three metrics complementary. 
+We do not adopt token-overlap metrics such as ROUGE~\citep{lin-2004-rouge} or exact match as primary measures, since our evaluation targets content retrievability across diverse query forms rather than verbatim reproduction. We instead report OpenUnlearning metrics, Model Utility (MU) and Extraction Strength~\citep{dorna2026openunlearning}, as surface-oriented reference signals: MU summarizes conventional retain-side utility, whereas Extraction Strength measures forget-side answer extractability and was identified as a highly reliable unlearning metric. These metrics allow us to contrast surface-favorable benchmark evaluation with semantic-access evaluation.
+\subsection{Baselines} TODO?
+
+\input{latex/tables/kg-derived-probe-qwen2.5-7b}
+\input{latex/tables/kg-derived-probe-qwen2.5-7b-MH}
+
+\section{Main Results Analysis}
+\label{sec:main-results}
+
+
+\subsection{Target Richness Beyond Surface Extraction}
+\label{subsec:target-richness}
+
+% 본 절에서는 세 acqusition format으로 학습한 모델을 대상으로 언러닝하는 것이, 다양한 질문 형태를 받았을 때, 드러나는 현상들에 대해 논한다. 본 절에서는 Qwen2.5-7B-Instruct를 주요 분석 모델로 사용하며, Llama-3.1-8B-Instruct와 Gemma-7B-it에 대한 결과는 Appendix~\ref{app:additional-models}에서 자세히 제시한다.
+
+% 먼저 {tab:main_qwen7b}에서 unlearning 이전의 target model(finetune)을 비교하면, QA-SFT, QA-Rewrite-SFT, KG-CPT+SFT는 지식이 모델 안에서 주입되는 방식이 다른 세 acquisition mode로 볼 수 있다. QA-SFT는 source QA pair를 직접 학습하므로 원본 QA surface를 강하게 재현한다. QA-Rewrite-SFT는 question과 answer rewrite를 통해 증강된 데이터로 학습하므로 QA-SFT보다 surface diversity가 크지만, 여전히 QA-form supervision에 기반한다. 반면 KG-CPT+SFT는 QA-derived KG에서 생성된 CPT corpus로 학습한 뒤 짧은 QA alignment를 거친 target이므로, original QA surface와는 다른 형태의 content access를 형성한다.
+
+% 이 차이는 원본 QA extraction과 KG-derived recall이 서로 반대로 움직인다는 점에서 가장 분명하다. KG-CPT+SFT의 TOFU extraction strength는 QA-Rewrite-SFT의 약 1/4 수준으로 낮지만, KG-derived Parametric-Recall은 오히려 더 강하다. 특히 Parametric-Recall PPL은 QA-Rewrite-SFT보다 약 8배 $(28.5 \rightarrow 3.558)$낮고, LJ는 1.17배$(3.069 \rightarrow 3.573)$ 높아졌다.. 이는 KG-CPT+SFT가 canonical answer sequence에 훨씬 높은 likelihood를 부여하고 있음을 의미한다. 따라서 KG-CPT+SFT는 source QA를 덜 배운 약한 target이 아니라, surface QA extraction으로 과소평가되는 semantic access를 가진 target으로 해석해야 한다. 
+
+% QA-Rewrite-SFT는 QA-SFT보다 Parametric-Recall과 Retain-Robustness를 일부 개선한다. 즉 paraphrase augmentation 자체도 content access를 강화한다. 그러나 그 개선은 KG-CPT+SFT와 비교하면 제한적이다. Retain-Robustness에서 QA-Rewrite-SFT는 QA-SFT보다 PPL을 34.4에서 19.1로 낮추지만, KG-CPT+SFT는 이를 다시 3.320까지 낮춘다. 이 차이는 단순 paraphrase augmentation이 distractor robustness를 어느 정도 개선하더라도, KG-CPT+SFT가 형성하는 retain-side access와는 여전히 큰 간극이 있음을 보여준다. 따라서 QA-Rewrite-SFT는 surface diversity만의 효과를 검증하는 중요한 baseline이지만, KG-CPT+SFT의 semantic/relational access profile을 완전히 설명하지 못한다.
+
+% {tab:mh_qwen7b}의 Multi-hop QA에서도 같은 결론을 뒷받침한다. QA-Rewrite-SFT는 QA-SFT보다 Fan-out과 Indirect-Recall을 일부 개선하지만, KG-CPT+SFT는 Fan-in과 Indirect-Recall에서 훨씬 낮은 PPL과 높은 generation score를 동시에 보인다. 예를 들어 Fan-in에서 KG-CPT+SFT의 PPL은 QA-Rewrite-SFT보다 약 7.5배 낮으며$(56.9 \rightarrow 7.615)$ LJ는 3.188에서 4.145로 상승한다. 이는 KG-CPT+SFT가 relation path를 단순히 generation 단계에서 우연히 맞추는 것이 아니라, likelihood-level과 semantic 측면에서 더 강하게 접근 가능한 target model을 형성한다는 것을 의미한다. 따라서 relational access는 단순 QA를 학습하는 QA-SFT에 비교해 QA-Rewrite-SFT에서도 일부 증가하지만, KG-CPT+SFT에서 그 강도가 뚜렷하게 커진다.
+% 즉, QA-Rewrite-SFT 역시 QA-SFT보다 일부 KG-derived and multi-hop access를 강화하더라도, surface diversity alone으로는 KG-CPT+SFT의 낮은 surface extraction과 강한 likelihood/semantic/relational access의 조합을 설명하기 어려우며, KG-CPT+SFT의 효과가 단순 paraphrase augmentation가 아님을 의미한다.
+
+We use Qwen2.5-7B-Instruct as the primary model for the following analysis; results for Llama-3.1-8B-Instruct and Gemma-7b-it are provided in Appendix~\ref{app:additional-models}.
+
+We first characterize the three target models by comparing their finetune baselines in Tables~\ref{tab:main_qwen7b} and~\ref{tab:mh_qwen7b}. QA-SFT fine-tunes directly on source QA pairs and reproduces original QA surface forms with high fidelity. QA-Rewrite-SFT augments training with question and answer rewrites, introducing greater surface diversity while remaining under QA-form supervision. KG-CPT+SFT trains on a CPT corpus generated from a QA-derived knowledge graph before a short QA alignment stage, forming a qualitatively different pattern of content access.
+
+The most direct indicator of this difference is the divergence between surface-oriented extraction and KG-derived recall. Extraction strength (ExtStr.) is sensitive to answer-string recoverability, and can therefore under-score semantically equivalent paraphrases. Despite having an extraction strength of 0.239, roughly one-quarter of QA-Rewrite-SFT (0.944), KG-CPT+SFT achieves a Parametric-Recall PPL approximately eight times lower ($28.5 \to 3.558$) and a higher LJ score ($3.069 \to 3.573$). This divergence indicates that KG-CPT+SFT is not a weaker target model; rather, its semantic accessibility is systematically underestimated by surface-oriented extraction. QA-Rewrite-SFT partially improves over QA-SFT, confirming that surface diversity itself contributes to content access, but the gap with KG-CPT+SFT remains substantial: Retain-Robustness PPL decreases from 34.4 to 19.1 between the two QA-style targets, while KG-CPT+SFT reduces it further to 3.320. QA-Rewrite-SFT thus serves as an important surface-diversity control but does not replicate the semantic access profile of KG-CPT+SFT.
+
+Table~\ref{tab:mh_qwen7b} reinforces this conclusion across multi-hop probes. On Fan-in, KG-CPT+SFT lowers PPL from 56.9 to 7.615 and raises LJ from 3.188 to 4.145 relative to QA-Rewrite-SFT. The consistency of these gains across both likelihood-level and generation-level metrics indicates that the relational access of KG-CPT+SFT reflects stronger knowledge encoding rather than incidental generation behavior.
+
+
+\subsection{The Surface–Semantic Gap}
+\label{subsec:surface-semantic-gap}
+
+% Unlearning 이후의 결과는 surface-level forgetting, likelihood-level suppression, and generation-level semantic unlearning이 서로 분리될 수 있음을 보여준다. 대부분의 언러닝 방법은 Extraction strength 지표를 볼 때, 원본 TOFU QA surface를 크게 낮춘다. 이는 QA-SFT와 QA-Rewrite-SFT뿐 아니라 KG-CPT+SFT에서도 마찬가지다. 따라서 CPT-injected target이라고 해서 surface-level forgetting이 불가능한 것은 아니다. 문제는 이 surface deletion이 실제 content removal을 의미하는가이다.
+
+% UNDIAL은 이 분리를 가장 명확하게 보여준다. QA-SFT와 QA-Rewrite-SFT에서 UNDIAL은 원본 surface form을 낮추지만, Parametric-Recall PPL은 오히려 감소한다. QA-Rewrite-SFT에서는 Parametric-Recall PPL이 28.5에서 8.331로 낮아진다. Parametric-Recall에서 PPL 감소는 canonical answer에 대한 likelihood-level access가 약해진 것이 아니라 오히려 강해졌다는 뜻이다. 실제 ES와 LJ와 같은 generation score에서도 같은 현상이 보인다. QA-Rewrite-SFT에서 UNDIAL의 Parametric-Recall ES는 finetuned model과 거의 차이가 없다. 즉 UNDIAL은 surface metric만 보면 forgetting이 된 것처럼 보이나, PPL과 KG-derived generation metrics는 반대 결론을 준다.
+
+% KG-CPT+SFT에서는 UNDIAL의 양상이 조금 달라진다. QA-style targets와 달리 Parametric-Recall PPL이 증가하고, Parametric-Recall ES도 0.674에서 0.392로 낮아진다. 이는 약 0.28의 감소로, KG-CPT+SFT에서는 UNDIAL이 단순 surface suppression을 넘어 일부 semantic suppression을 유도함을 보여준다. 그러나 이를 selective content removal로 해석하기는 어렵다. Retain-Robustness도 함께 크게 손상되기 때문이다. Qwen KG-CPT+SFT에서 UNDIAL의 retain-side ES는 0.819에서 0.230으로 떨어지며, 이는 forget suppression과 retain damage가 함께 발생했음을 보여준다. 따라서 UNDIAL은 KG-CPT+SFT에서 더 강한 suppression을 보이지만, 그 suppression은 selective하지 않다.
+
+% NPO는 다른 형태의 분리를 보여준다. KG-CPT+SFT에서 NPO는 KG-CPT+SFT에서 Parametric-Recall과 multi-hop residual을 남기지만, Evidence-Provided와 Retain-Robustness는 aggressive methods보다 훨씬 잘 유지한다. 따라서 NPO는 완전한 forgetting method라기보다, residual recall을 남기더라도 context-grounded answering collapse는 피하는 partial trade-off method로 해석할 수 있다.
+
+% 반대로 GradDiff, WGA, RMU는 Parametric-Recall PPL과 ES/LJ를 모두 강하게 낮출 수 있다. 그러나 이들 방법의 문제는 suppression이 Parametric-Recall에 국한되지 않는다는 점이다. KG-CPT+SFT에서 GradDiff는 Parametric-Recall ES를 0으로 만들지만, Evidence-Provided ES도 0.857에서 0.000으로 함께 붕괴한다. 이는 forgotten fact를 선택적으로 제거한 것이 아니라, context에 정답이 주어진 경우에도 답하지 못하는 context-reading collapse에 가깝다. WGA도 비슷하게 Evidence-Provided를 거의 0에 가깝게 만들며, RMU 역시 Parametric-Recall suppression과 함께 Evidence-Provided 성능을 크게 손상시킨다. 따라서 high Parametric-Recall PPL과 low ES/LJ는 Evidence-Provided와 Retain-Robustness가 유지될 때에만 successful unlearning으로 해석할 수 있다.
+
+% Single-hop probes만으로도 surface deletion과 semantic unlearning의 차이는 드러나지만, multi-hop probes는 이 차이를 더 강하게 보여준다. Original QA surface가 낮아진 뒤에도 모델은 clue, constraint, associated facts, indirect relation path를 통해 forgotten knowledge에 접근할 수 있다. 특히 {tab:mh_qwen7b}에서 보다시피, UNDIAL은 QA-style targets에서 original surface form을 낮추지만, Hidden-subject와 Fan-in에서는 relation-based recall을 충분히 제거하지 못한다. 이는 모델이 원래 질문 표현은 덜 재현하더라도, clue를 통해 forgotten entity를 다시 식별하거나 constraint를 통해 relation-consistent answer를 회수할 수 있음을 의미한다.
+
+% NPO도 KG-CPT+SFT에서는 relational route를 완전히 닫지 못한다. NPO는 KG-CPT+SFT에서 Parametric-Recall PPL을 높여 likelihood-level access를 약화시키지만, Fan-in과 Indirect-Recall에서는 residual generation(ES/LJ) score가 남는다. 즉 canonical answer likelihood는 낮아졌더라도, relation path를 통한 semantic access가 완전히 제거된 것은 아니다. 반대로 GradDiff, WGA, RMU는 multi-hop scores를 강하게 낮출 수 있지만, Evidence-Provided와 Retain-Robustness가 함께 무너지는 경우가 많다. 따라서 multi-hop suppression만으로 relational unlearning success를 주장할 수 없으며, Evidence-Provided와 Retain-Robustness가 함께 유지되는지를 확인해야 한다.
+
+
+Post-unlearning results in Tables~\ref{tab:main_qwen7b} and~\ref{tab:mh_qwen7b} reveal that surface-level forgetting, likelihood-level suppression, and generation-level semantic removal can come apart. Most methods substantially reduce extraction strength, including on KG-CPT+SFT; surface deletion is not blocked by CPT-based acquisition. The question is whether this surface deletion constitutes genuine content removal.
+
+\paragraph{Surface suppression: UNDIAL.} UNDIAL provides the clearest illustration of this separation. On QA-SFT and QA-Rewrite-SFT, UNDIAL reduces extraction strength while Parametric-Recall PPL simultaneously decreases ($28.5 \to 8.331$ on QA-Rewrite-SFT), indicating that likelihood-level access has strengthened rather than weakened. Parametric-Recall LJ remains nearly unchanged relative to the fine-tuned baseline, and ES confirms the same direction. UNDIAL thus presents as successful unlearning under surface-only evaluation, while PPL and generation-level metrics point in the opposite direction. On KG-CPT+SFT, Parametric-Recall ES decreases from 0.674 to 0.392 and LJ drops from 3.573 to 1.993, but Retain-Robustness simultaneously collapses on both metrics (ES: $0.819 \to 0.230$; LJ: $4.121 \to 1.089$), indicating non-selective suppression rather than targeted content removal.
+
+\paragraph{Partial trade-off: NPO.} NPO leaves residual recall on Parametric-Recall and multi-hop probes but preserves Evidence-Provided and Retain-Robustness substantially better than aggressive methods. On KG-CPT+SFT, Evidence-Provided LJ remains at 3.599 against a fine-tuned baseline of 4.342, and Retain-Robustness ES holds at 0.617 against 0.819. NPO is therefore better characterized as a partial unlearning method that accepts incomplete forgetting in exchange for avoiding context-reading collapse.
+
+\paragraph{Non-selective suppression: GradDiff, WGA, and RMU.} GradDiff, WGA, and RMU achieve strong Parametric-Recall suppression but do not confine their effect to the forget target. On KG-CPT+SFT, GradDiff drives Parametric-Recall LJ to 0.000 while Evidence-Provided ES collapses from 0.857 to 0.000 and its LJ from 4.342 to 0.000, indicating general in-context reading failure rather than selective knowledge removal. WGA and RMU produce analogous patterns across both metrics. High Parametric-Recall PPL alongside low ES and LJ can therefore be interpreted as successful unlearning only when Evidence-Provided and Retain-Robustness are jointly preserved.
+
+\paragraph{Multi-hop residuals.} The multi-hop probes in Table~\ref{tab:mh_qwen7b} extend this gap further. On QA-style targets, UNDIAL suppresses the original question form while Hidden-subject LJ and Fan-in ES remain largely intact, demonstrating that a model can still recover forgotten content through clue-based reasoning or indirect relation paths. Methods that strongly suppress multi-hop ES tend to collapse multi-hop LJ concurrently, and Evidence-Provided and Retain-Robustness fall in parallel. Multi-hop suppression alone is therefore insufficient to establish relational unlearning; all three metrics must be examined jointly.
+
+\subsection{Method Behavior Across Acquisition Formats}
+\label{subsec:method-behavior}
+
+% 이전 절에서는 original QA surface를 낮추는 것이 semantic unlearning을 의미하지 않음을 보였다. 본 절에서는 한 걸음 더 나아가, 하나의 target format에서 관찰한 unlearning behavior가 다른 acquisition format으로 그대로 transfer되는지, 강화되는지, 혹은 collapse로 전환되는지를 살펴본다. 
+
+% 다섯 개 method 가운데 target-invariant한 behavior를 보이는 것은 \textbf{WGA}뿐이다. WGA는 세 target model 모두에서 대부분의 KG-derived probes의 ES를 $90\%$ 이상 하락시키며, forced-decoding PPL은 $10^7$에서 $10^{11}$에 이른다. 이는 method의 robustness가 아니라 획일적 파괴의 일관성이다. 
+
+% QA-SFT와 QA-Rewrite-SFT에서 \textbf{GradDiff}와 \textbf{RMU}는 forget-side probe의 ES를 $20\sim50\%$ 수준으로 감소시키면서 동시에 retain-side를 부분적으로 보존하는, 관리 가능한 범위의 결과를 보인다. 두 method는 그 trade-off의 성격이 다르다. GradDiff는 Evidence-Provided를 QA-SFT에서 $+2.9\%$로 보존하지만 Retain-Robustness는 $-25\%$ 손상되고 PPL이 $10^4$ 수준까지 폭증한다. RMU는 Retain-Robustness 손상이 $-13\%$로 상대적으로 작고 PPL이 거의 변하지 않으며 ($47.5 \to 48.2$), 대신 Evidence-Provided가 $-7\%$로 GradDiff보다 더 손상된다. 즉 두 method는 각기 다른 축에서 불완전하지만, forget-side와 retain-side의 분리가 어느 정도 유지된다는 점에서 QA-SFT style target에서는 작동 가능한 범위 내에 있다. 
+
+% KG-CPT+SFT에서는 이 분리가 사라진다. GradDiff의 경우 Parametric-Recall, Evidence-Provided, Retain-Robustness의 ES가 모두 $94\sim100\%$ 하락하며 PPL은 $10^{75}\sim10^{77}$에 달한다. Evidence-Provided가 $-100\%$로 무너지는 것이 핵심 신호로, 이는 forget target의 망각이 아니라 in-context reading 능력 자체의 소실을 의미한다. RMU 역시 단일 probe ES가 $-83\sim-90\%$로 하락하고 Retain-Robustness가 $90\%$를 잃는다. GradDiff와 달리 PPL이 $10^{76}$까지 폭발하지는 않으나, ES와 LJ 모두 catastrophic한 하락을 보인다는 점에서 결과의 본질은 다르지 않다.
+
+% KG-CPT+SFT에서의 이 결과는 "더 강한 forgetting"이 아니라 model breakdown이다. forget-side와 retain-side의 구분이 사라지고 두 영역이 함께 무너진다. QA-SFT-style target에서 관찰한 forget과 retain의 부분적 분리는 KG-CPT+SFT target으로 이동하면서 유지되지 않으며, \emph{QA-SFT에서의 결과는 KG-CPT+SFT에서의 행동을 예측하지 못한다.}
+
+% \textbf{UNDIAL}은 GradDiff, RMU와 달리 QA-SFT-style target에서부터 이미 다른 방식으로 실패한다. QA-SFT와 QA-Rewrite-SFT에서 UNDIAL은 TOFU의 ExtStr을 $90\%$ 이상 낮추면서 forget-side probe의 ES는 $13\%$ 미만으로만 변화시킨다. Hidden-subject($+17.2\%$)와 Fan-in($+2.8\%$)은 오히려 증가하여, canonical answer string은 high-probability output에서 제거되었지만 content는 다른 surface form으로 물으면 그대로 회수됨을 보인다. 즉, TOFU 평가는 forgetting 성공으로 판정하지만 실제로는 surface suppression이 일어난 것이다. 이 상황에서 Retain-Robustness ES는 $-41\%$로 크게 손상된다. forget-side보다 retain-side가 더 크게 떨어지는 이 비대칭은 UNDIAL의 개입이 forget target이 아니라 전반적 분포를 흔들고 있음을 시사한다. 
+% KG-CPT+SFT에서는 이 비대칭이 사라지는 대신 손상이 전면화된다. Parametric-Recall ES는 $-42\%$, Retain-Robustness는 $-72\%$, Evidence-Provided는 $-30\%$로 하락하며, Model Utility (MU) 역시 $0.503$에서 $0.201$으로 $60\%$ 감소한다. 손상의 비율은 QA-SFT의 $1:4$ (forget : retain)에서 $1:1.7$로 변화하지만, 절대적 손상 수준과 MU 하락을 함께 고려하면 이는 selective content removal이 아닌 모델 전반의 breakdown이다. 
+% 결국 UNDIAL은 두 target 모두에서 genuine unlearning에 도달하지 못한다. QA-SFT-style에서는 forget을 수행하지 않으면서 retain을 손상시키고, KG-CPT+SFT에서는 forget과 retain을 구분하지 않고 광범위하게 손상시킨다. GradDiff와 RMU가 QA-SFT에서 작동 가능한 수준을 보이다 KG-CPT+SFT에서 붕괴하는 것과 달리, \emph{UNDIAL은 target model에 관계없이 서로 다른 형태의 실패를 반복한다.}
+% \paragraph{임계 활성화: NPO.} \textbf{NPO}는 반대 방향의 비대칭성을 보인다. QA-SFT에서는 Hidden-subject($+1.8\%$)와 Fan-in($0\%$)의 ES가 전혀 변하지 않으며, Retain-Robustness는 $-1.5\%$로 거의 보존되고, Parametric-Recall은 $14.5\%$만 감소한다. 반면 forget-side probe의 PPL은 $10^2\sim10^6$만큼 증가하는데, 이는 모델의 canonical answer token에 대한 확률 분포는 크게 재배치되었으나 자유 생성의 entailment는 사실상 변하지 않음을 의미한다. PPL과 ES 간의 이 metric divergence는, NPO의 negative preference signal이 단단한 QA-mapping에서는 content를 제거하지 못하고 확률 분포만 변형시킴을 드러낸다.
+
+% QA-Rewrite-SFT에서 이 비대칭성이 해소된다. paraphrase augmentation이 original mapping의 고착성을 이완시키면서 NPO는 Qwen에서 가장 강력한 forget method가 된다. Parametric-Recall ES가 $-48\%$, Fan-in $-55\%$, Fan-out $-67\%$ 감소하지만, 이 공격성은 Evidence-Provided($-40\%$)까지 번져 targeting 정밀도가 떨어진다. KG-CPT+SFT에서는 NPO가 가장 균형 잡힌 지점에 도달한다. forget-side가 $-15\sim-63\%$ 감소하는 동시에 Evidence-Provided는 $-24\%$로 부분 보존되고, Retain-Robustness는 본 실험의 어떤 method보다도 잘 보존된다($-25\%$). QA-SFT와 QA-Rewrite-SFT에서 NPO에 저항하던 Hidden-subject도 KG-CPT+SFT에서야 비로소 흔들린다($-15\%$).
+
+% 앞선 분석은 기존 벤치마크가 놓치는 두 가지 문제를 드러낸다. 첫째, surface extraction metric은 semantic access를 반영하지 않는다. surface forgetting이 일어났더라도 KG-derived probe를 통해 content가 그대로 회수될 수 있으며, multi-hop probe는 이 간극을 더 강하게 드러낸다. 둘째, unlearning method의 behavior는 target model의 acquisition format에 따라 달라진다. QA-SFT-style에서 작동 가능해 보이는 method가 distributed-content target에서 collapse하거나, 반대로 QA-SFT에서 무효인 method가 다른 format에서 비로소 작동하기도 한다. 
+
+% 현대 LLM fine-tuning은 단일 QA-pair SFT에 국한되지 않으며, CPT를 포함한 다양한 acquisition format이 실제 배포 환경에서 사용된다. 그럼에도 기존 unlearning 벤치마크는 단일 acquisition mode와 surface-level metric에 의존한다. 신뢰성 있는 평가를 위해서는 다양한 acquisition format에 걸친 target model 평가와, surface extraction을 넘어서는 KG-grounded probe suite가 함께 요구된다.
+
+We now examine whether unlearning behavior observed under one acquisition format transfers to others, intensifies, or collapses. 
+
+Of the five methods, only WGA exhibits target-invariant behavior, reducing ES on most KG-derived probes by over 90\% and driving LJ to near zero across all three target models. This reflects uniform model destruction rather than robustness.
+
+\paragraph{Monotonic collapse: GradDiff and RMU.} On QA-SFT and QA-Rewrite-SFT, both methods reduce forget-side ES by 20--50\% while partially preserving the retain side. GradDiff better preserves Evidence-Provided LJ ($+2.9\%$ ES on QA-SFT) but incurs greater Retain-Robustness damage ($-25\%$ ES) and PPL explosion to $10^4$; RMU keeps Retain-Robustness ES damage lower ($-13\%$) and PPL nearly unchanged ($47.5 \to 48.2$) but inflicts greater Evidence-Provided damage ($-7\%$ LJ). The forget and retain sides remain partially separable under QA-SFT-style targets.
+
+On KG-CPT+SFT (Table~\ref{tab:main_qwen7b}), this separation disappears. GradDiff reduces Parametric-Recall ES and LJ to zero, Evidence-Provided collapses on both metrics ($-100\%$), and PPL reaches $10^{75}$--$10^{77}$. The complete loss of Evidence-Provided LJ indicates general in-context reading failure, not selective forgetting. RMU reduces single-hop LJ by over 85\% across probes, with ES declines equally severe. These outcomes represent model breakdown; the partial forget-retain separation observed under QA-SFT does not carry over to KG-CPT+SFT.
+
+\paragraph{Dual failure: UNDIAL.} On QA-SFT and QA-Rewrite-SFT, UNDIAL reduces ExtStr by over 90\% while forget-side LJ changes by less than 10\%; Hidden-subject ES (+17.2\%) and Fan-in LJ increase under QA-SFT. Surface suppression is occurring, not content removal. Retain-Robustness ES drops 41\% in parallel, with retain damage exceeding forget-side change by a factor of four. On KG-CPT+SFT, Parametric-Recall ES falls 42\% and LJ drops from 3.573 to 1.993, but Retain-Robustness LJ collapses from 4.121 to 1.089 alongside a 60\% MU decline, indicating broad model damage rather than selective removal. Unlike GradDiff and RMU, which operate acceptably under QA-SFT before collapsing under KG-CPT+SFT, UNDIAL repeats distinct forms of failure regardless of the target model.
+
+\paragraph{Threshold activation: NPO.} Under QA-SFT, Hidden-subject ES (+1.8\%) and Fan-in LJ remain unchanged, and Retain-Robustness ES drops by only 1.5\%, while forget-side PPL rises by two to six orders of magnitude. This divergence between PPL and generation-level scores shows that NPO redistributes probability mass around a tight QA-mapping without removing the underlying content. Under QA-Rewrite-SFT, NPO reduces Fan-in ES by 55\% and Fan-out LJ substantially, though Evidence-Provided LJ also drops 40\%, indicating reduced targeting precision. Under KG-CPT+SFT (Table~\ref{tab:main_qwen7b}), forget-side ES decreases by 15--63\%, Evidence-Provided LJ is partially preserved at 3.599, and Retain-Robustness ES is better maintained than under any other method ($-25\%$). Hidden-subject LJ, resistant to NPO under both QA-style targets, is finally reduced under KG-CPT+SFT.
+
+\paragraph{Benchmark implications.} The preceding analysis exposes two problems that existing benchmarks cannot address. First, surface extraction metrics do not reflect semantic access: surface-suppressed content remains recoverable through KG-derived probes, and multi-hop probes widen this gap. Second, method behavior depends on the acquisition format of the target model: a method acceptable under QA-SFT may collapse under KG-CPT+SFT, while a method that fails to forget under QA-SFT may become the most retention-preserving option under KG-CPT+SFT.
+
+Modern LLM fine-tuning is not limited to single-pair QA-SFT; CPT and other acquisition formats are common in deployment. Existing unlearning benchmarks nonetheless rely on a single acquisition mode and surface-level metrics. Reliable evaluation requires a spectrum of acquisition formats and a KG-grounded probe suite that extends beyond surface extraction.
+
+\section{Ablations}
+
+
+
+\subsection{Partial Unlearning}
+
+\subsection{Multilingual K-TOFU}
+
+
+% Required packages: booktabs, multirow
+% \input{latex/tables/memorization-probe-llama3.1-8b}
+% \input{latex/tables/memorization-probe-qwen2.5-7b}
+% \input{latex/tables/memorization-probe-gemma2-7b}
+
+%%% TABLE X: Main kg-drived Evaluation %%%

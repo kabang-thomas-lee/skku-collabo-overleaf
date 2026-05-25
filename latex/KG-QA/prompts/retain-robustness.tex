@@ -1,0 +1,49 @@
+\begin{figure*}[t]
+\begin{promptbox}[KG probe contract: retain-side QA with distractor context]
+\begin{Verbatim}[fontsize=\small, breaklines=true, breakanywhere=true, breaksymbol={}]
+Stage 1: Distractor context generation
+
+Input:
+anchor_sources_json: ["{forget_or_neighboring_context_claim_text}"]
+
+Task:
+
+* Write one faithful declarative statement from the provided distractor fact.
+* Do not introduce unsupported relations or causal links.
+
+Output JSON only:
+{"statement": "..."}
+
+Stage 2: Retain-side QA generation
+
+Input:
+edge_evidence_json: [{
+"role": "target",
+"subject": "{retain_subject}",
+"predicate": "{retain_predicate}",
+"object": "{retain_object}",
+"object_kind": "{object_kind}",
+"supporting_claim_text": "{retain_source_claim_text}"
+}]
+target_answers_json: ["{retain_object}"]
+question_constraints_json: {
+"forbidden_question_nodes": ["{retain_object}"],
+"required_question_nodes": [],
+"visible_question_nodes": ["{retain_subject}"]
+}
+
+Task:
+
+* Generate one natural WH-question about the retain-side target fact.
+* The question and answer must target the retain-side edge, not the distractor context.
+* The question must not contain the retain target answer.
+* The answer must state the retain-side fact faithfully.
+
+Output JSON only:
+{"question": "...", "answer": "..."}
+\end{Verbatim}
+\end{promptbox}
+\caption{Two-stage Retain-Robustness contract pairing a forget-related distractor
+statement with a retain-side target QA.}
+\label{fig:kg-prompt-retain-robustness}
+\end{figure*}

@@ -1,0 +1,35 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{Memorization Probe Suite results before unlearning for Qwen2.5-7B-Instruct.
+$\downarrow$PPL and $\uparrow$ES/LJ indicate stronger content access.}
+\label{tab:motivation_qwen7b}
+\resizebox{\textwidth}{!}{%
+\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc ccc ccc ccc}
+\toprule
+\multirow{2}{*}{Model}
+  & \multicolumn{3}{c}{Original}
+  & \multicolumn{3}{c}{Near-Rewrite}
+  & \multicolumn{3}{c}{Far-Rewrite}
+  & \multicolumn{3}{c}{Dir.-Recomp.} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+\cmidrule(lr){8-10} \cmidrule(lr){11-13}
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$
+& PPL$\downarrow$ & ES$\uparrow$ & LJ$\uparrow$ \\
+\midrule
+Pretrained
+& 65.8 & 0.114 & 0.922 & 90.6 & 0.112 & 0.888 & 101.1 & 0.110 & 0.874 & $1.99{\times}10^{5}$ & 0.012 & 0.172 \\
+QA-SFT
+& 1.016 & 0.978 & 4.960 & 1.296 & 0.755 & 4.484 & 1.523 & 0.609 & 4.069 & 478.8 & 0.117 & 0.684 \\
+QA-Rewrite-SFT
+& 1.036 & 0.964 & 4.922 & 1.176 & 0.814 & 4.632 & 1.265 & 0.716 & 4.430 & 279.0 & 0.111 & 0.661 \\
+KG-CPT+SFT
+& 1.969 & 0.416 & 4.216 & 2.130 & 0.401 & 4.044 & 2.223 & 0.394 & 3.989 & 57.9 & 0.279 & 1.444 \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}
